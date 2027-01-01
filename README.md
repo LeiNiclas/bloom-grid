@@ -18,6 +18,38 @@ npm run build
 
 Then open `dist-single/index.html` in your browser. It is a single standalone file.
 
+## Controls
+
+Pick a flower in the atlas, then click or tap the grid.
+
+With a mouse:
+
+- Click or drag to use the current tool; Shift-drag fills a rectangle (Paint and Ground)
+- Right-click erases, Alt-click picks the flower under the pointer
+- In the Shape tool, Shift keeps a square or circle
+
+On a touch screen:
+
+- Tap or drag to use the current tool
+- Long-press a flower for details
+- Move and zoom with two fingers
+- Move tool: tap to pick up, tap again to put down, or drag
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| I, B, V, E | Inspect, Paint, Move, Erase |
+| S, P, M, G | Shape, Ground, Area, Plant |
+| Arrow keys, then Enter or Space | Move the grid cursor and use the tool |
+| Delete or Backspace | Erase the cell or the selected area |
+| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
+| Ctrl+C, Ctrl+V | Copy the selected area, paste |
+| `[` and `]` | Show or hide the atlas and the side panel |
+| Esc | Cancel or close |
+
+On a Mac, use Cmd instead of Ctrl. Tool keys work while no text field or dialog has the focus.
+
 ## Features
 
 ### Garden
@@ -58,7 +90,15 @@ Then open `dist-single/index.html` in your browser. It is a single standalone fi
 
 ### Saving and sharing
 
-Gardens are saved in your browser's local storage. The garden menu has:
+Gardens, owned flowers and custom colours are saved in your browser's local storage. Nothing is
+uploaded. This means:
+
+- Another browser or device starts empty, and so may a copy of the app opened from another place.
+- Clearing the browser's site data deletes your gardens.
+- To back up or move them, use "Export all gardens" and then "Import garden" on the other side.
+  Importing adds gardens and merges owned flowers; it does not delete anything.
+
+The garden menu has:
 
 - "Import garden": load a JSON export; existing gardens are kept
 - "Export current garden" and "Export all gardens": save as JSON

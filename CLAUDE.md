@@ -35,7 +35,7 @@ Safari or Firefox yet.
 ## Structure
 
 - `index.html` markup of the whole app, `src/styles/app.css` all styles (desktop, phone, landscape)
-- `src/core` state, persistence, undo, shapes, breeding paths
+- `src/core` state, persistence, undo, shapes, breeding paths, ground kinds (`ground.js`)
 - `src/colour` colour maths and gradients (no DOM access)
 - `src/grid` cell drawing and the tiled canvas renderer (keep large grids fast)
 - `src/features` tools and input; `src/ui` toolbar, panels, dialogs, icons
@@ -46,5 +46,11 @@ Safari or Firefox yet.
 - Saved data lives in localStorage under `bloomGrid.v1`. Keep old saves and JSON exports loadable.
 - Rarity tiers follow the sell price in the community data. The frame colours are approximations.
 - The three Petunia pairs are unconfirmed.
+- A cell holds a flower, path or water. Each ground kind is its own list in an arrangement (`paths`,
+  `water`); go through `GROUNDS` in `src/core/ground.js` rather than naming the lists.
+- Sources and licence texts are in the Resources dialog (`index.html`) and the README; keep the two
+  in step. petit-helper's MIT licence covers its code only, never present game data as MIT.
+- `.github/workflows/pages.yml` runs only by hand while the repository is private. Once it is public,
+  add the push trigger for `main` again.
 - No game artwork: all flower symbols and icons are drawn by the app. Keep the fan project notice
   and both MIT copyright lines.
