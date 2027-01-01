@@ -167,7 +167,7 @@ def themes(browser):
                    f'<image href="{shot}" width="{width}" height="{height}" clip-path="url(#c{k})"/>')
         svg.append(f'<text x="{(edge(k, height) + edge(k + 1, height)) / 2}" y="{height + 34}" text-anchor="middle" '
                    f'fill="#f2f3f4" style="font:600 22px system-ui">{label}</text>')
-    svg += [f'<line x1="{edge(k, 0)}" y1="0" x2="{edge(k, height)}" y2="{height}" stroke="#fff" stroke-width="2.5"/>'
+    svg += [f'<line x1="{edge(k, 0)}" y1="0" x2="{edge(k, height)}" y2="{height}" stroke="#fff" stroke-width="1.25"/>'
             for k in range(1, len(presets))]
     sheet = browser.new_context(viewport={'width': width, 'height': height + bar}, device_scale_factor=2).new_page()
     sheet.set_content('<body style="margin:0">' + ''.join(svg) + '</svg>')
