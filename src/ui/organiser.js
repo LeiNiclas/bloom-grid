@@ -150,7 +150,7 @@ export function renderOrganiser() {
   $('sortOptions').hidden = blend;
   $('blendOptions').hidden = !blend;
   $('orgOverflow').parentElement.hidden = blend;
-  $('pickRow').hidden = $('orgSource').value !== 'picked';
+  $('pickRow').hidden = !['owned', 'picked'].includes($('orgSource').value);
   $('clearPicked').hidden = !ui.picked.size;
   $('orgWhole').hidden = !ui.area;
   const paint = (chip, id) => {
