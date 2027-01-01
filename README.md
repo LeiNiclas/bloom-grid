@@ -126,6 +126,10 @@ python tests/browser/run.py
 They only cover Chromium with simulated phone sizes. On a real phone it has had one manual check;
 Safari and Firefox are untested.
 
+## Contributing
+
+Bug reports, ideas and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Disclaimer
 
 This is a fan project. It is not affiliated with, endorsed by or sponsored by HoYoverse / COGNOSPHERE.
