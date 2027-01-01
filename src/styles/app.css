@@ -304,7 +304,7 @@ dialog::backdrop { background: rgba(0,0,0,.65); }
 /* Rounded headings; everything else stays in the system font. */
 header h1, h2, .sheet-title, .species b, .side-head [data-panel], .detail-head b { font-family: "Nunito", system-ui, sans-serif; font-weight: 700; }
 header h1 { font-size: 16px; }
-.logo { width: 22px; height: 22px; flex: none; margin-left: 4px; color: var(--accent); }
+header h1 .o { width: .64em; height: .64em; margin: 0 .01em; vertical-align: -.08em; }
 
 /* Rarity colours need to be darker on a light background. */
 :root[data-scheme=light] .q0 { --q: #6b737b; --qbg: rgba(107,115,123,.14); }
@@ -428,7 +428,6 @@ button:active:not(:disabled) { transform: scale(.94); }
   .sheet:not(.open) { display: none !important; }
   .sheet.open { animation: slide-up .18s ease-out; }
   @keyframes slide-up { from { transform: translateY(24px); opacity: 0; } }
-  .logo { display: none; }
   .sheet-title { display: flex !important; justify-content: space-between; align-items: center; padding: 4px 6px 4px 16px; font-weight: 600; flex: none; position: sticky; top: 0; background: var(--panel); z-index: 2; }
   .sheet-close { background: none; width: 44px; height: 44px; padding: 0; }
   .sheet-close .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
