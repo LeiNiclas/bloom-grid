@@ -1,7 +1,7 @@
 @font-face { font-family: "Nunito"; font-weight: 700; font-display: swap; src: url("@fontsource/nunito/files/nunito-latin-700-normal.woff2") format("woff2"); }
 :root {
   --bg: #101214; --panel: #171a1d; --raised: #22262b; --line: #2a2f34;
-  --text: #e6e8ea; --muted: #8d959d; --accent: #8fd18a; --warn: #e8b45a; --danger: #e47c7c;
+  --text: #e6e8ea; --muted: #8d959d; --accent: #8fd18a; --accent-text:  #8fd18a; --warn: #e8b45a; --danger: #e47c7c;
   --float-shadow: 0 10px 30px rgba(0,0,0,.5);
   /* The dark theme; ui/appearance.js overwrites these with the chosen one. */
   --hover: #2c3237; --border: #3a4148; --ring: #4a525a; --on-accent: #0d1a0c; --select: #6cc4ff; --path: #8b7d63; --water: #3d7ea6;
@@ -64,7 +64,7 @@ header h1 { font-size: 14px; margin: 0 8px 0 4px; white-space: nowrap; }
 .items { display: flex; flex-direction: column; }
 .items + .items, .drop-label + .items { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
 .items button, .items .item { background: none; justify-content: flex-start; text-align: left; padding: 6px 10px; border-radius: 7px; min-height: 32px; }
-.items button.on { background: var(--raised); color: var(--accent); }
+.items button.on { background: var(--raised); color: var(--accent-text); }
 .items.size { flex-direction: row; align-items: center; gap: 6px; padding-left: 10px; color: var(--muted); }
 .items.size span { margin-right: auto; }
 .items.size button { background: var(--raised); color: var(--text); }
@@ -131,7 +131,7 @@ aside { background: var(--panel); overflow: auto; min-height: 0; }
 #filters .row { flex-wrap: nowrap; }
 #search { flex: 1; min-width: 0; }
 #atlasMenu .drop-panel { left: auto; right: 0; }
-#pickBar { display: none; color: var(--accent); font-size: 12px; }
+#pickBar { display: none; color: var(--accent-text); font-size: 12px; }
 body.picking #pickBar { display: flex; }
 #list { overflow: auto; flex: 1; min-height: 120px; }
 .species { display: flex; align-items: center; gap: 8px; padding: 10px 14px 4px; position: sticky; top: 0; background: var(--panel); z-index: 1; }
@@ -209,12 +209,12 @@ details.more[open] > summary { margin-bottom: 6px; }
 .formula .bloom .tag { font-size: 10px; }
 .cross-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; margin-top: 4px; }
 .cross .status { flex: 1 1 140px; font-size: 12px; color: var(--muted); line-height: 1.3; }
-.cross.ready .status { color: var(--accent); }
+.cross.ready .status { color: var(--accent-text); }
 .cross-foot button { min-height: 28px; padding: 3px 10px; font-size: 12px; }
 .cross-foot .own { width: auto; height: auto; gap: 6px; border-radius: 8px; border: 0; font-size: 12px; color: var(--muted); }
 .cross-foot .own::before { display: none; }
-.cross-foot .own.yes { background: none; color: var(--accent); }
-.cross-foot .own.yes::before { display: block; opacity: 1; border-color: var(--accent); }
+.cross-foot .own.yes { background: none; color: var(--accent-text); }
+.cross-foot .own.yes::before { display: block; opacity: 1; border-color: var(--accent-text); }
 details.path { margin-top: 6px; font-size: 12px; color: var(--muted); }
 details.path summary { cursor: pointer; }
 details.path p { margin: 6px 0 0; }
@@ -260,7 +260,7 @@ tr.missing td:nth-child(2) { color: var(--warn); }
 .cross-line i { font-style: normal; color: var(--muted); }
 .cross-line.other { margin: 2px 0 0 18px; color: var(--muted); }
 .part { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.part.have::after { content: ""; width: 5px; height: 8px; margin-left: 1px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.part.have::after { content: ""; width: 5px; height: 8px; margin-left: 1px; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* Cards over the grid */
 #inspectCard { position: absolute; right: 10px; top: 10px; width: 270px; max-height: calc(100% - 90px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; box-shadow: var(--float-shadow); z-index: 3; }
@@ -309,10 +309,10 @@ header h1 { font-size: 16px; }
 header h1 .o { width: .64em; height: .64em; margin: 0 .01em; vertical-align: -.08em; }
 
 /* Rarity colours need to be darker on a light background. */
-:root[data-scheme=light] .q0 { --q: #6b737b; --qbg: rgba(107,115,123,.14); }
+:root[data-scheme=light] .q0 { --q: #5f666e; --qbg: rgba(107,115,123,.14); }
 :root[data-scheme=light] .q1 { --q: #1668c4; --qbg: rgba(22,104,196,.14); }
 :root[data-scheme=light] .q2 { --q: #7b3fd1; --qbg: rgba(123,63,209,.14); }
-:root[data-scheme=light] .q3 { --q: #9a6200; --qbg: rgba(196,132,0,.18); }
+:root[data-scheme=light] .q3 { --q: #885700; --qbg: rgba(196,132,0,.18); }
 
 /* In the atlas "Common" goes without saying; the frame still shows it. */
 #list .name { position: relative; }
@@ -338,7 +338,7 @@ header h1 .o { width: .64em; height: .64em; margin: 0 .01em; vertical-align: -.0
 #resources ul { margin: 0 0 12px; padding-left: 18px; }
 #resources li { margin-bottom: 6px; }
 #resources li ul { margin: 4px 0 0; }
-#resources a { color: var(--accent); }
+#resources a { color: var(--accent-text); }
 #resources .licence p { margin: 6px 0; }
 
 /* Keyboard shortcuts dialog */

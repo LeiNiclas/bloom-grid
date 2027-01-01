@@ -19,13 +19,13 @@ const LIGHT = {
 
 /* The dialog fills two columns row by row: light themes on the left, dark ones on the right. */
 export const PRESETS = {
-  light: { label: 'Light', tokens: LIGHT },
-  dark: { label: 'Dark', tokens: DARK },
+  light: { label: 'Light', tokens: { ...LIGHT } },
+  dark: { label: 'Dark', tokens: { ...DARK } },
   petals: {
     label: 'Pastel petals',
     tokens: {
       ...LIGHT, bg: '#e6bccb', panel: '#fffafc', raised: '#f8e0e9', hover: '#f3d2de', line: '#f0d5df', border: '#e5bccb', ring: '#b98798',
-      text: '#3a1f2a', muted: '#805868', accent: '#ad3a6b', cell: '#f6dde6', gridline: '#e3bdca', path: '#bd9c86', water: '#79aed6',
+      text: '#3a1f2a', muted: '#6a4452', accent: '#ad3a6b', cell: '#f6dde6', gridline: '#e3bdca', path: '#bd9c86', water: '#79aed6',
       veil: 'rgba(230,188,203,.72)'
     }
   },
@@ -40,7 +40,7 @@ export const PRESETS = {
     label: 'Ice crystal',
     tokens: {
       ...LIGHT, bg: '#c0e7e8', panel: '#fbffff', raised: '#ddf2f3', hover: '#cdebec', line: '#d3ebec', border: '#b3dcde', ring: '#7fa9ac',
-      text: '#142e31', muted: '#4a6b6f', accent: '#6addec', onAccent: '#142e31', cell: '#def3f3', gridline: '#bfdfe0', path: '#b7a588', water: '#5fa6d6',
+      text: '#142e31', muted: '#416064', accent: '#6addec', onAccent: '#142e31', cell: '#def3f3', gridline: '#bfdfe0', path: '#b7a588', water: '#5fa6d6',
       veil: 'rgba(192,231,232,.72)'
     }
   },
@@ -65,6 +65,17 @@ export const contrast = (a, b) => {
   return (hi + .05) / (lo + .05);
 };
 
+/*
+ * The accent fills buttons as it is. As lettering on a panel a pale one would vanish, so there it
+ * is blended into the text colour until it reads.
+ */
+function accentText({ accent, text, panel, raised }) {
+  let color = accent;
+  for (let t = .05; t <= 1 && Math.min(contrast(color, panel), contrast(color, raised)) < 4.5; t += .05) color = mix(accent, text, t);
+  return color;
+}
+for (const { tokens } of Object.values(PRESETS)) tokens.accentText = accentText(tokens);
+
 /* A whole theme from the two colours the user picks. */
 export function customTokens(background, accent) {
   const dark = contrast(background, '#ffffff') >= contrast(background, '#000000');
@@ -73,16 +84,17 @@ export function customTokens(background, accent) {
   let bg = background;
   for (let i = 0; i < 20 && contrast(bg, base.text) < 10; i++) bg = mix(bg, away, .12);
   const step = t => mix(bg, toward, t);
-  return {
+  const tokens = {
     ...base, bg,
     panel: dark ? step(.035) : mix(bg, '#ffffff', .6),
     raised: step(.085), hover: step(.13), line: step(.11), border: step(.18), ring: step(.28),
     muted: mix(toward, bg, .32), cell: step(.05), gridline: step(.14), accent,
     onAccent: contrast(accent, '#ffffff') > contrast(accent, '#0b0f0c') ? '#ffffff' : '#0b0f0c'
   };
+  return { ...tokens, accentText: accentText(tokens) };
 }
 
-export const theme = { ...DARK, key: 'dark' };
+export const theme = { ...PRESETS.dark.tokens, key: 'dark' };
 export function useTheme(id, custom) {
   const tokens = id === 'custom' ? customTokens(custom.bg, custom.accent) : (PRESETS[id] || PRESETS.dark).tokens;
   Object.assign(theme, tokens, { key: id === 'custom' ? `custom ${custom.bg} ${custom.accent}` : id });
