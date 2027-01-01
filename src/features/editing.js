@@ -69,11 +69,17 @@ export function cellAt(e) {
 }
 export const itemsFor = c => {
   const a = arr(), block = Boolean(ui.area) && inRect(c, ui.area);
-  const items = Object.entries(a.cells).filter(([k]) => {
+  const ground = Object.entries(GROUNDS).flatMap(([kind, { list }]) => a[list].map(key => [key, kind]));
+  const items = [...Object.entries(a.cells), ...ground].filter(([k]) => {
     const [x, y] = k.split(',').map(Number);
     return block ? inRect({ x, y }, ui.area) : x === c.x && y === c.y;
   });
   return { block, items };
+};
+/* Show the picked up flower in the details; path and water have none. */
+const selectFlowerOf = (c, items) => {
+  const id = arr().cells[cellKey(c)] || items.map(([, what]) => what).find(what => !Object.hasOwn(GROUNDS, what));
+  if (id) select(id);
 };
 /* Start the current tool on a cell. */
 export function beginStroke(c, { erase = false, rect = false } = {}) {
@@ -87,7 +93,7 @@ export function beginStroke(c, { erase = false, rect = false } = {}) {
   else if (tool === 'move') {
     const { block, items } = itemsFor(c);
     if (items.length) {
-      select(a.cells[cellKey(c)] || items[0][1]);
+      selectFlowerOf(c, items);
       ui.drag = { kind: 'move', from: c, items, block };
     }
   } else if (isStroke(tool)) {
@@ -131,7 +137,7 @@ export function moveItems(items, block, dx, dy) {
   edit(() => {
     /* A single flower dropped on another one swaps places with it. */
     const swapped = !block && a.cells[cellKey(targets[0])];
-    for (const [k] of items) delete a.cells[k];
+    for (const [k] of items) { const [x, y] = k.split(',').map(Number); eraseAt(a, { x, y }); }
     for (const t of targets) setContent(a, t, t.id);
     if (swapped) a.cells[targets[0].from] = swapped;
   });
@@ -168,7 +174,7 @@ export function tapMove(c) {
   const { block, items } = itemsFor(c);
   if (!items.length) return;
   ui.lifted = { from: c, items, block };
-  select(arr().cells[cellKey(c)] || items[0][1]);
+  selectFlowerOf(c, items);
   toast('Picked up. Tap the destination.');
   renderGrid();
 }

@@ -32,7 +32,7 @@ export const HINTS = {
   inspect: 'Inspect: point at or tap a cell to see what it is.',
   shape: 'Shape: drag from one corner to the other. Hold Shift for a square or circle. Right-click erases.',
   paint: 'Paint: click or drag. Shift-drag fills a rectangle. Right-click erases. Alt-click picks a flower from the grid.',
-  move: 'Move: drag a flower to another cell. Drag inside a selected area to move the whole block.',
+  move: 'Move: drag a flower, path or water to another cell. Drag inside a selected area to move the whole block.',
   erase: 'Erase: click or drag to remove flowers, path and water.',
   ground: 'Ground: click or drag to lay path or water. Shift-drag fills a rectangle. Right-click erases.',
   area: 'Select area: drag a rectangle for the colour organiser, to move, copy or mirror a block.',
