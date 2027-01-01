@@ -31,6 +31,7 @@ export function shownFlowers() {
   return FLOWERS.filter(f => (!q || f.name.toLowerCase().includes(q)) && (!species || f.species === species) &&
     (mode === 'all' || (mode === 'owned' && owned.has(f.id)) || (mode === 'unowned' && !owned.has(f.id)) || (mode === 'breedable' && breedable(f))));
 }
+const justOwned = new Set();
 export function renderList() {
   const list = $('list'), top = list.scrollTop, nodes = [];
   const by = prefs.atlasSort;
@@ -59,7 +60,7 @@ export function renderList() {
       renderOrganiser();
     };
     const has = owned.has(f.id);
-    const own = el('button', { className: 'own ' + (has ? 'yes' : 'no'), textContent: has ? 'Owned' : 'Unowned' });
+    const own = el('button', { className: 'own ' + (has ? 'yes' : 'no') + (justOwned.has(f.id) ? ' just' : ''), textContent: has ? 'Owned' : 'Unowned' });
     own.setAttribute('aria-pressed', has);
     own.onclick = e => { e.stopPropagation(); setOwned([f.id], !has); };
     const row = el('div', { className: 'flower' + (ui.brush === f.id ? ' brush' : ''), draggable: !coarse.matches },
@@ -76,6 +77,8 @@ export function renderList() {
   if (!nodes.length) nodes.push(el('p', { className: 'hint pad', textContent: 'No flower matches this filter.' }));
   list.replaceChildren(...nodes);
   list.scrollTop = top;
+  $('filterToggle').classList.toggle('active', Boolean($('filterSpecies').value) || $('filterOwned').value !== 'all');
+  justOwned.clear();
   $('ownedCount').textContent = `${owned.size} of ${FLOWERS.length} owned`;
 }
 /* Tick boxes for the gradient only show while they are being used. */
@@ -84,6 +87,7 @@ export function setPicking(on) {
   $('pickToggle').classList.toggle('on', on);
 }
 export function setOwned(ids, value) {
+  if (value && ids.length === 1) justOwned.add(ids[0]);
   ids.forEach(id => value ? owned.add(id) : owned.delete(id));
   save(); fillBlendSelects(); renderAll();
 }

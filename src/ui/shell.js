@@ -9,9 +9,10 @@ import { renderOrganiser, renderTally } from './organiser.js';
 import { openSheet } from './layout.js';
 import { renderList } from './collection.js';
 import { SORTS } from '../core/sort.js';
+import { PRESETS } from '../colour/theme.js';
 
 const PREFS_KEY = 'bloomGrid.ui';
-export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', tourSeen: false };
+export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', tourSeen: false, theme: 'dark', custom: { bg: '#101214', accent: '#8fd18a' } };
 
 export function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* a convenience only */ }
@@ -83,9 +84,16 @@ export function initShell() {
     for (const key of ['left', 'right']) if (typeof stored[key] === 'boolean') prefs[key] = stored[key];
     if (stored.panel === 'info' || stored.panel === 'breeding') prefs.panel = stored.panel;
     prefs.tourSeen = stored.tourSeen === true;
+    const isColor = v => /^#[0-9a-f]{6}$/i.test(v);
+    if (stored.custom && isColor(stored.custom.bg) && isColor(stored.custom.accent)) prefs.custom = { bg: stored.custom.bg, accent: stored.custom.accent };
+    if (stored.theme === 'custom' || Object.hasOwn(PRESETS, stored.theme)) prefs.theme = stored.theme;
     for (const key of ['atlasSort', 'tallySort']) if (SORTS.includes(stored[key])) prefs[key] = stored[key];
   } else if (window.innerWidth < 950) prefs.right = false;
   apply();
+  $('filterToggle').onclick = () => {
+    $('filterPanel').hidden = !$('filterPanel').hidden;
+    $('filterToggle').setAttribute('aria-expanded', !$('filterPanel').hidden);
+  };
   for (const [key, render] of [['atlasSort', renderList], ['tallySort', renderTally]]) {
     $(key).value = prefs[key];
     $(key).onchange = () => {

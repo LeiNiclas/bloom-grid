@@ -1,4 +1,5 @@
 import { alpha, colorOf, oklab } from '../colour/colour.js';
+import { theme } from '../colour/theme.js';
 import { owned } from '../core/state.js';
 import { BREEDING, BY_ID, PAIR_KEYS } from '../data/flowers.js';
 
@@ -69,9 +70,9 @@ export function drawGlyph(ctx, f, cx, cy, r, hollow) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = hollow ? 1.5 / r : .9 / r;
   ctx.fillStyle = hollow ? alpha(hex, .42) : hex;
-  /* A light rim keeps very dark flowers visible on the dark background. */
-  ctx.strokeStyle = hollow ? hex : (oklab(hex)[0] < .45 ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)');
-  if (hollow && oklab(hex)[0] < .45) ctx.strokeStyle = 'rgba(255,255,255,.75)';
+  /* On a dark theme a light rim keeps very dark flowers visible; on a light one a dark rim does the same for pale ones. */
+  const dim = theme.scheme === 'dark' && oklab(hex)[0] < .45;
+  ctx.strokeStyle = dim ? `rgba(255,255,255,${hollow ? .75 : .6})` : theme.scheme === 'light' ? 'rgba(0,0,0,.5)' : hollow ? hex : 'rgba(0,0,0,.45)';
   SHAPES[f.species](ctx, () => { ctx.fillStyle = hollow ? alpha(f.accent, .42) : f.accent; });
   ctx.restore();
 }
@@ -88,7 +89,7 @@ export function drawFlowerCell(ctx, f, x, y, s) {
     drawGlyph(ctx, f, x + s / 2, y + s / 2, s * .36, false);
   } else {
     drawGlyph(ctx, f, x + s / 2, y + s / 2, s * .3, true);
-    ctx.strokeStyle = 'rgba(255,255,255,.4)';
+    ctx.strokeStyle = theme.frame;
     ctx.lineWidth = Math.max(1, s * .035);
     ctx.setLineDash([Math.max(3, s * .12), Math.max(2, s * .1)]);
     ctx.strokeRect(x + inset + 1, y + inset + 1, box - 2, box - 2);
@@ -97,7 +98,7 @@ export function drawFlowerCell(ctx, f, x, y, s) {
 }
 export function drawPathCell(ctx, set, cx, cy, x, y, s) {
   const m = s * .2;
-  ctx.fillStyle = '#8b7d63';
+  ctx.fillStyle = theme.path;
   ctx.fillRect(x + m, y + m, s - 2 * m, s - 2 * m);
   if (set.has((cx - 1) + ',' + cy)) ctx.fillRect(x, y + m, m + 1, s - 2 * m);
   if (set.has((cx + 1) + ',' + cy)) ctx.fillRect(x + s - m - 1, y + m, m + 1, s - 2 * m);
@@ -106,9 +107,9 @@ export function drawPathCell(ctx, set, cx, cy, x, y, s) {
 }
 /* Board shared by the screen canvas and the PNG export. */
 export function drawBoard(ctx, a, ox, oy, s, highlight = null) {
-  ctx.fillStyle = '#181b1f';
+  ctx.fillStyle = theme.cell;
   ctx.fillRect(ox, oy, a.w * s, a.h * s);
-  ctx.strokeStyle = '#2c3136';
+  ctx.strokeStyle = theme.gridline;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x <= a.w; x++) { ctx.moveTo(ox + x * s + .5, oy); ctx.lineTo(ox + x * s + .5, oy + a.h * s); }

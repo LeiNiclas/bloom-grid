@@ -13,6 +13,7 @@ import { BY_ID, RARITIES } from '../data/flowers.js';
 import { footprint } from '../core/shapes.js';
 import { shapeAt } from '../features/editing.js';
 import { colorOf } from '../colour/colour.js';
+import { theme } from '../colour/theme.js';
 import { breedingPairs, drawFlowerCell, drawPathCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
 import { findPath } from '../features/paths.js';
@@ -31,7 +32,7 @@ export const inRect = (c, r) => r && c.x >= r.x && c.y >= r.y && c.x < r.x + r.w
 /* ---------------- Sprites ---------------- */
 const sprites = new Map();
 function sprite(id, size) {
-  const f = BY_ID.get(id), key = `${id}|${owned.has(id)}|${colorOf(f)}|${size}`;
+  const f = BY_ID.get(id), key = `${id}|${owned.has(id)}|${colorOf(f)}|${size}|${theme.key}`;
   let canvas = sprites.get(key);
   if (!canvas) {
     if (sprites.size > 900) sprites.clear();
@@ -43,6 +44,22 @@ function sprite(id, size) {
   return canvas;
 }
 
+/* ---------------- Blooming ---------------- */
+/* Freshly planted flowers grow into their cell. Cell key to start time. */
+const blooms = new Map();
+const BLOOM_MS = 170;
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+export function bloom(key) { if (!still.matches) blooms.set(key, performance.now()); }
+/* Size of the flower in a cell, slightly past full before it settles. */
+function grown(key) {
+  const start = blooms.get(key);
+  if (start === undefined) return 1;
+  const t = (performance.now() - start) / BLOOM_MS;
+  if (t >= 1) { blooms.delete(key); return 1; }
+  const u = t - 1;
+  return .3 + .7 * (1 + 2.7 * u * u * u + 1.7 * u * u);
+}
+
 /* ---------------- What has to be shown ---------------- */
 function buildScene() {
   const a = arr(), s = ui.cell, dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -51,16 +68,16 @@ function buildScene() {
   const scene = {
     a, s, dpr, size, paths, highlight: ui.highlight, planting: ui.tool === 'plant',
     /* Anything that changes how a flower looks without changing the cells. */
-    skin: [...owned].join() + JSON.stringify(state.colors),
+    skin: [...owned].join() + JSON.stringify(state.colors) + theme.key,
     outlines: [], route: [], ghost: new Map()
   };
   const outline = (r, color, dash) => scene.outlines.push({ x: r.x, y: r.y, w: r.w, h: r.h, color, dash });
   const single = (c, color, dash) => outline({ x: c.x, y: c.y, w: 1, h: 1 }, color, dash);
 
-  if ($('showPairs').checked) for (const p of breedingPairs(a)) outline(rectOf(p, { x: p.nx, y: p.ny }), '#ffd75e');
-  if (ui.area) outline(ui.area, '#8fd18a', [6, 4]);
+  if ($('showPairs').checked) for (const p of breedingPairs(a)) outline(rectOf(p, { x: p.nx, y: p.ny }), theme.pair);
+  if (ui.area) outline(ui.area, theme.accent, [6, 4]);
   if (ui.tool === 'path' && ui.pathStart) {
-    single(ui.pathStart, '#8fd18a');
+    single(ui.pathStart, theme.accent);
     if (ui.hover) scene.route = findPath(a, ui.pathStart, ui.hover) || [];
   }
   const drag = ui.drag;
@@ -73,7 +90,7 @@ function buildScene() {
   }
   if (ui.lifted) for (const [key] of ui.lifted.items) {
     const [x, y] = key.split(',').map(Number);
-    single({ x, y }, '#6cc4ff', [4, 3]);
+    single({ x, y }, theme.select, [4, 3]);
   }
   if (ui.pasting && ui.hover) {
     const at = ui.hover, block = ui.stamp;
@@ -85,21 +102,21 @@ function buildScene() {
       const [x, y] = key.split(',').map(Number);
       scene.ghost.set((at.x + x) + ',' + (at.y + y), { id, alpha: .75 });
     }
-    outline({ x: at.x, y: at.y, w: Math.min(block.w, a.w - at.x), h: Math.min(block.h, a.h - at.y) }, '#6cc4ff', [6, 4]);
+    outline({ x: at.x, y: at.y, w: Math.min(block.w, a.w - at.x), h: Math.min(block.h, a.h - at.y) }, theme.select, [6, 4]);
   }
-  if (ui.inspect) single(ui.inspect, '#6cc4ff');
+  if (ui.inspect) single(ui.inspect, theme.select);
   /* The brush outline shows what a click will cover. */
   const brush = drag && (drag.kind === 'paint' || drag.kind === 'erase') ? drag.kind : ui.tool;
   if (ui.hover && !ui.pasting) {
     const cells = ui.size[brush] > 1 ? footprint(ui.hover, ui.size[brush], a) : [ui.hover];
-    outline(rectOf(cells[0], cells[cells.length - 1]), '#ffffff');
+    outline(rectOf(cells[0], cells[cells.length - 1]), theme.text);
   }
   if (drag && drag.kind === 'shape') {
     const { r, cells } = shapeAt(drag);
     for (const c of cells) scene.ghost.set(c.x + ',' + c.y, { id: ui.brush, alpha: .75 });
-    outline(r, '#6cc4ff', [4, 3]);
+    outline(r, theme.select, [4, 3]);
   }
-  if (ui.cursor && ui.keys && document.activeElement === board) single(ui.cursor, '#6cc4ff', [3, 2]);
+  if (ui.cursor && ui.keys && document.activeElement === board) single(ui.cursor, theme.select, [3, 2]);
   return scene;
 }
 
@@ -115,6 +132,7 @@ function signature(scene, x0, y0, x1, y1) {
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const key = x + ',' + y;
     text += a.cells[key] || '';
+    if (blooms.has(key)) text += 'b' + grown(key).toFixed(2);
     if (paths.has(key)) text += `p${+paths.has((x - 1) + ',' + y)}${+paths.has((x + 1) + ',' + y)}${+paths.has(x + ',' + (y - 1))}${+paths.has(x + ',' + (y + 1))}`;
     if (planting && a.planted[key]) text += a.planted[key] === contentAt(a, key) ? '*' : '';
     const g = ghost.size && ghost.get(key);
@@ -136,9 +154,9 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
   }
   g.setTransform(scene.dpr, 0, 0, scene.dpr, -x0 * s * scene.dpr, -y0 * s * scene.dpr);
   g.globalAlpha = 1;
-  g.fillStyle = '#181b1f';
+  g.fillStyle = theme.cell;
   g.fillRect(x0 * s, y0 * s, width, height);
-  g.fillStyle = '#2c3136';
+  g.fillStyle = theme.gridline;
   for (let x = x0; x <= x1; x++) g.fillRect(x * s, y0 * s, 1, height);
   for (let y = y0; y <= y1; y++) g.fillRect(x0 * s, y * s, width, 1);
 
@@ -147,7 +165,8 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
     if (paths.has(key)) drawPathCell(g, paths, x, y, x * s, y * s, s);
     if (id) {
       g.globalAlpha = scene.highlight && id !== scene.highlight ? .18 : 1;
-      g.drawImage(sprite(id, scene.size), x * s, y * s, s, s);
+      const size = s * grown(key), pad = (s - size) / 2;
+      g.drawImage(sprite(id, scene.size), x * s + pad, y * s + pad, size, size);
       g.globalAlpha = 1;
     }
     /* Planted cells step back and get a tick, so what is still missing stands out. */
@@ -158,14 +177,15 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
     const item = ghost.get(x + ',' + y);
     if (!item) continue;
     g.globalAlpha = item.alpha;
-    if (item.id === 'path') { g.fillStyle = '#8b7d63'; g.fillRect(x * s + s * .2, y * s + s * .2, s * .6, s * .6); }
+    if (item.id === 'path') { g.fillStyle = theme.path; g.fillRect(x * s + s * .2, y * s + s * .2, s * .6, s * .6); }
     else g.drawImage(sprite(item.id, scene.size), x * s, y * s, s, s);
     g.globalAlpha = 1;
   }
 
   if (scene.route.length) {
-    g.fillStyle = 'rgba(143,209,138,.55)';
+    g.fillStyle = theme.accent; g.globalAlpha = .55;
     for (const c of scene.route) g.fillRect(c.x * s + s * .25, c.y * s + s * .25, s * .5, s * .5);
+    g.globalAlpha = 1;
   }
   for (const r of outlinesIn(scene, x0, y0, x1, y1)) {
     g.strokeStyle = r.color; g.lineWidth = 2;
@@ -176,11 +196,11 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
 }
 
 function drawTick(g, px, py, s) {
-  g.fillStyle = 'rgba(16,18,20,.72)';
+  g.fillStyle = theme.veil;
   g.fillRect(px + 1, py + 1, s - 1, s - 1);
   g.beginPath();
   g.moveTo(px + s * .24, py + s * .53); g.lineTo(px + s * .43, py + s * .72); g.lineTo(px + s * .77, py + s * .31);
-  g.strokeStyle = '#8fd18a';
+  g.strokeStyle = theme.accent;
   g.lineWidth = Math.max(2, s * .11);
   g.lineCap = g.lineJoin = 'round';
   g.stroke();
@@ -235,7 +255,7 @@ board.append(axisX, corner, axisY);
 let axisSig = '';
 
 function updateAxes({ a, s, dpr }) {
-  const sig = [a.w, a.h, s, dpr].join();
+  const sig = [a.w, a.h, s, dpr, theme.key].join();
   if (sig === axisSig) return;
   axisSig = sig;
   const draw = (canvas, width, height, count, place) => {
@@ -243,9 +263,9 @@ function updateAxes({ a, s, dpr }) {
     canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
     const g = canvas.getContext('2d');
     g.scale(dpr, dpr);
-    g.fillStyle = '#101214';
+    g.fillStyle = theme.bg;
     g.fillRect(0, 0, width, height);
-    g.fillStyle = '#8d959d';
+    g.fillStyle = theme.muted;
     g.font = '10px system-ui, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const every = s < 18 ? 5 : 1;
@@ -259,11 +279,14 @@ function updateAxes({ a, s, dpr }) {
 
 /* ---------------- Public ---------------- */
 export function renderGrid() {
+  /* Blooms outside the visible tiles are never drawn, so they expire here. */
+  for (const key of [...blooms.keys()]) grown(key);
   const scene = buildScene(), { a, s } = scene;
   board.style.width = a.w * s + AXIS + 1 + 'px';
   board.style.height = a.h * s + AXIS + 1 + 'px';
   updateAxes(scene);
   updateTiles(scene);
+  if (blooms.size) scheduleRender();
   renderAreaBar();
   $('pasteBar').hidden = !ui.pasting;
   if (ui.pasting) $('pasteBar').firstElementChild.textContent = `${ui.stamp.label || `Paste ${ui.stamp.w}x${ui.stamp.h}`}: tap the ${ui.stamp.label ? 'left' : 'top left'} cell`;

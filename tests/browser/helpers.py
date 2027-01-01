@@ -4,6 +4,7 @@ from playwright.sync_api import Page
 _REVEAL = """sel => {
   const node = document.querySelector(sel);
   if (!node) return;
+  if (node.closest('#filterPanel[hidden]')) document.querySelector('#filterToggle').click();
   const tools = node.closest('#tools');
   if (tools && !node.checkVisibility()) document.querySelector('#toolBtn').click();
   const drop = node.closest('.dropdown');

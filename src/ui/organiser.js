@@ -6,6 +6,7 @@ import { BY_ID, FLOWERS, SPECIES, RARITIES } from '../data/flowers.js';
 import { inRect, renderGrid } from '../grid/renderer.js';
 import { blendIds, compressIds, spread } from '../colour/gradient.js';
 import { colorOf, sortColors } from '../colour/colour.js';
+import { theme } from '../colour/theme.js';
 import { toast } from './dialogs.js';
 import { isPlanted, progress } from '../features/planting.js';
 import { closeSheet } from './layout.js';
@@ -133,12 +134,12 @@ export function drawMiniPreview(plan) {
   const s = Math.max(2, Math.min(18, Math.floor(260 / r.w), Math.floor(150 / r.h)));
   mini.width = r.w * s; mini.height = r.h * s;
   const g = mini.getContext('2d');
-  g.fillStyle = '#181b1f';
+  g.fillStyle = theme.cell;
   g.fillRect(0, 0, mini.width, mini.height);
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
     const key = (r.x + x) + ',' + (r.y + y), id = plan.cells[key];
     if (!id && !paths.has(key)) continue;
-    g.fillStyle = id ? colorOf(BY_ID.get(id)) : '#8b7d63';
+    g.fillStyle = id ? colorOf(BY_ID.get(id)) : theme.path;
     g.fillRect(x * s, y * s, s - (s > 4 ? 1 : 0), s - (s > 4 ? 1 : 0));
   }
 }

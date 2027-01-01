@@ -1,3 +1,4 @@
+import { theme } from '../colour/theme.js';
 import { $, el } from '../core/dom.js';
 import { arr, owned, sanitize, state, uid } from '../core/state.js';
 import { snapshot } from '../core/history.js';
@@ -49,22 +50,22 @@ export function renderPNG() {
   const c = document.createElement('canvas');
   c.width = width; c.height = head + a.h * s + legend + pad * 2;
   const g = c.getContext('2d');
-  g.fillStyle = '#101214';
+  g.fillStyle = theme.bg;
   g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#e6e8ea';
+  g.fillStyle = theme.text;
   g.textBaseline = 'middle';
   g.font = '600 20px system-ui, sans-serif';
   g.fillText(a.name, pad, pad + 12, width - pad * 2);
   drawBoard(g, a, Math.floor((width - boardW) / 2), pad + head, s);
   if (ids.length) {
     const top = pad + head + a.h * s + 24;
-    g.fillStyle = '#8d959d';
+    g.fillStyle = theme.muted;
     g.font = '12px system-ui, sans-serif';
     g.fillText('Solid tile: owned. Hatched tile with dashed border: not owned.', pad, top);
     ids.forEach((id, i) => {
       const x = pad + (i % cols) * colW, y = top + 18 + Math.floor(i / cols) * rowH;
       drawFlowerCell(g, BY_ID.get(id), x, y, 26);
-      g.fillStyle = '#e6e8ea';
+      g.fillStyle = theme.text;
       g.font = '12px system-ui, sans-serif';
       g.fillText(`${BY_ID.get(id).name} x${counts.get(id)}`, x + 34, y + 13, colW - 44);
     });

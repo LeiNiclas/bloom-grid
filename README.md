@@ -18,6 +18,7 @@ in the browser's local storage and can be exported as JSON or PNG.
 - Brush sizes 1x1 to 3x3 and a shape tool (rectangle, ellipse, triangle; filled or outline)
 - Full breeding chain for every flower, and a "still to plant" list in planting mode
 - Short guided tour on the first visit, also in the garden menu
+- Themes: dark, light, night garden, twilight or your own two colours
 - Works on desktop and phone
 
 ## Development
@@ -63,4 +64,4 @@ Petit Planet and related names are the property of their respective owners.
 
 ## License
 
-MIT, see `LICENSE`. Flower data from loneywork/petit-helper (MIT, (c) 2026 loneywork).
+MIT, see `LICENSE`. The Nunito font is under the SIL Open Font License. Flower data from loneywork/petit-helper (MIT, (c) 2026 loneywork).

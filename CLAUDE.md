@@ -1,6 +1,6 @@
 # Bloom Grid
 
-Unofficial flower layout planner for the game Petit Planet: a dark, minimal, functional web app.
+Unofficial flower layout planner for the game Petit Planet: a minimal, functional web app, dark by default with selectable themes.
 Vanilla JavaScript (ES modules) and CSS, built with Vite. No framework, no backend, no external requests.
 
 ## Working rules

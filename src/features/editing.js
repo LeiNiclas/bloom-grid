@@ -1,4 +1,4 @@
-import { AXIS, board, cellKey, inRect, rectOf, renderGrid, scheduleRender } from '../grid/renderer.js';
+import { AXIS, bloom, board, cellKey, inRect, rectOf, renderGrid, scheduleRender } from '../grid/renderer.js';
 import { arr } from '../core/state.js';
 import { footprint, shapeCells } from '../core/shapes.js';
 import { ui } from '../core/ui.js';
@@ -23,7 +23,11 @@ export function eraseAt(a, c) {
 }
 /* One touch of the brush or eraser, as large as chosen for that tool. */
 export function dab(c, tool, a = arr()) {
-  for (const p of footprint(c, ui.size[tool], a)) tool === 'paint' ? setFlower(a, p, ui.brush) : eraseAt(a, p);
+  for (const p of footprint(c, ui.size[tool], a)) {
+    if (tool !== 'paint') { eraseAt(a, p); continue; }
+    if (a.cells[cellKey(p)] !== ui.brush) bloom(cellKey(p));
+    setFlower(a, p, ui.brush);
+  }
 }
 /* The box a shape drag spans and the cells it fills. */
 export function shapeAt(d) {
