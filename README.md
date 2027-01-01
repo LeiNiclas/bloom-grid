@@ -5,7 +5,7 @@ work out what to breed next and tick off what you have planted.
 
 Everything runs in your browser, with no server, account, tracking or external requests.
 
-<!-- ![Bloom Grid with a planned garden](docs/screenshots/overview.png) -->
+![Bloom Grid with a planned garden](docs/screenshots/overview.png)
 
 ## Use it
 
@@ -74,7 +74,7 @@ On a Mac, use Cmd instead of Ctrl. Tool keys work while no text field or dialog 
 - Blend from one flower to another, with optional stops in between
 - Vertical, horizontal or diagonal bands, rings or a snake path, with a preview before placing
 
-<!-- ![Gradient tool](docs/screenshots/gradient.png) -->
+![Gradient tool](docs/screenshots/gradient.png)
 
 ### Breeding
 
@@ -82,7 +82,7 @@ On a Mac, use Cmd instead of Ctrl. Tool keys work while no text field or dialog 
 - The full chain of crosses leading to a colour
 - Place a pair of parents on the grid, or outline the neighbouring pairs already there
 
-<!-- ![Breeding tab](docs/screenshots/breeding.png) -->
+![Breeding tab](docs/screenshots/breeding.png)
 
 ### Planting
 
@@ -111,8 +111,9 @@ The garden menu has:
 - A short guided tour on the first visit, also available from the garden menu
 - A "Resources" dialog in the garden menu that lists the sources
 
-<!-- ![Bloom Grid on a phone](docs/screenshots/phone.png) -->
-<!-- ![Themes](docs/screenshots/themes.png) -->
+<img src="docs/screenshots/phone.png" alt="Bloom Grid on a phone" width="300">
+
+![The four themes side by side: light, dark, night garden and twilight](docs/screenshots/themes.png)
 
 ## Resources
 
