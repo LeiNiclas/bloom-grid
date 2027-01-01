@@ -36,6 +36,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 h2 { font-size: 13px; margin: 0 0 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .row:last-child { margin-bottom: 0; }
+/* Last in its group, but not in the panel: the layout choice follows. */
+#sortOptions > .row:last-child { margin-bottom: 8px; }
 .wide { flex: 1; min-width: 0; }
 .row.end { justify-content: flex-end; }
 .hint { color: var(--muted); font-size: 12px; margin: 4px 0; }
