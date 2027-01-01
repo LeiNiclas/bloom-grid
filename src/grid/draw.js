@@ -70,11 +70,12 @@ export function drawGlyph(ctx, f, cx, cy, r, hollow) {
   ctx.scale(r, r);
   ctx.lineJoin = 'round';
   ctx.lineWidth = hollow ? 1.5 / r : .9 / r;
-  ctx.fillStyle = hollow ? alpha(hex, .42) : hex;
+  const faint = theme.scheme === 'light' ? .68 : .42;
+  ctx.fillStyle = hollow ? alpha(hex, faint) : hex;
   /* On a dark theme a light rim keeps very dark flowers visible; on a light one a dark rim does the same for pale ones. */
   const dim = theme.scheme === 'dark' && oklab(hex)[0] < .45;
   ctx.strokeStyle = dim ? `rgba(255,255,255,${hollow ? .75 : .6})` : theme.scheme === 'light' ? 'rgba(0,0,0,.5)' : hollow ? hex : 'rgba(0,0,0,.45)';
-  SHAPES[f.species](ctx, () => { ctx.fillStyle = hollow ? alpha(f.accent, .42) : f.accent; });
+  SHAPES[f.species](ctx, () => { ctx.fillStyle = hollow ? alpha(f.accent, faint) : f.accent; });
   ctx.restore();
 }
 /* Owned: solid, tinted tile. Unowned: faint dashed frame and see-through symbol. */
