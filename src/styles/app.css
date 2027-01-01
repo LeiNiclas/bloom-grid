@@ -396,7 +396,8 @@ button:active:not(:disabled) { transform: scale(.94); }
   .ico { width: 20px; height: 20px; }
 
   header { gap: 6px; padding: calc(5px + env(safe-area-inset-top)) 8px 5px; }
-  header h1, #saveState:not([style]), #status, header #zoomGroup { display: none; }
+  #saveState:not([style]), #status, header #zoomGroup { display: none; }
+  header h1 { flex: none; margin: 0 2px 0 4px; }
   #arrSelect { flex: 1; max-width: none; border-color: transparent; background: var(--panel); font-weight: 600; }
   main { display: flex; flex-direction: column; }
   #stageCol { flex: 1; }
