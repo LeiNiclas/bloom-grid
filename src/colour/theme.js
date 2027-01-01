@@ -28,6 +28,14 @@ export const PRESETS = {
       veil: 'rgba(230,188,203,.72)'
     }
   },
+  ice: {
+    label: 'Ice crystal',
+    tokens: {
+      ...LIGHT, bg: '#c0e7e8', panel: '#fbffff', raised: '#ddf2f3', hover: '#cdebec', line: '#d3ebec', border: '#b3dcde', ring: '#7fa9ac',
+      text: '#142e31', muted: '#4a6b6f', accent: '#6addec', onAccent: '#142e31', cell: '#def3f3', gridline: '#bfdfe0', path: '#b7a588', water: '#5fa6d6',
+      veil: 'rgba(192,231,232,.72)'
+    }
+  },
   garden: {
     label: 'Night garden',
     tokens: {
