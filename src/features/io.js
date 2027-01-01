@@ -61,7 +61,7 @@ export function renderPNG() {
     const top = pad + head + a.h * s + 24;
     g.fillStyle = theme.muted;
     g.font = '12px system-ui, sans-serif';
-    g.fillText('Solid tile: owned. Hatched tile with dashed border: not owned.', pad, top);
+    g.fillText('Solid tile: owned. Pale symbol with dashed border: not owned.', pad, top);
     ids.forEach((id, i) => {
       const x = pad + (i % cols) * colW, y = top + 18 + Math.floor(i / cols) * rowH;
       drawFlowerCell(g, BY_ID.get(id), x, y, 26);
