@@ -1,0 +1,19 @@
+{
+  "name": "bloom-grid",
+  "version": "1.0.0",
+  "description": "Unofficial flower layout planner for Petit Planet",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --mode single",
+    "build:test": "vite build --mode test",
+    "preview": "vite preview",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test": "npm run test:unit"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "private": true,
+  "type": "module"
+}

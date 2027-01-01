@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-single/
+dist-test/
+
+# test output
+tests/browser/out/
+__pycache__/
+
+# local settings and secrets
+.env
+.env.*
+*.local
+CLAUDE.local.md
+.claude/settings.local.json
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db

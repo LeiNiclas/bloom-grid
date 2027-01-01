@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171a1d">
+<title>Bloom Grid - flower layout planner</title>
+</head>
+<body>
+<header>
+  <button class="side-toggle desktop-only" data-side="left" data-icon="atlas" title="Show or hide the flower atlas ([)">Atlas</button>
+  <h1>Bloom Grid</h1>
+  <select id="arrSelect" aria-label="Arrangement"></select>
+  <div id="menu" class="sheet" data-name="menu">
+    <div class="sheet-title">Garden<button class="sheet-close" data-icon="close">Close</button></div>
+    <div class="dropdown" id="mainMenu">
+      <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Garden menu" title="Garden menu"></button>
+      <div class="drop-panel">
+        <div class="items">
+          <button id="arrNew">New garden</button>
+          <button id="arrRename">Rename</button>
+          <button id="arrCopy">Duplicate</button>
+          <button id="arrDelete" class="danger">Delete</button>
+        </div>
+        <div class="items size" title="At most 64 x 64">
+          <span>Size</span>
+          <input id="gridW" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid width"> x
+          <input id="gridH" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid height">
+          <button id="resize">Resize</button>
+        </div>
+        <div class="items">
+          <button id="pasteBtn" title="Ctrl+V" hidden>Paste copied area</button>
+          <label class="check item" id="pairsLabel" title="Outline neighbouring pairs that can crossbreed"><input type="checkbox" id="showPairs"> Show breeding pairs</label>
+          <button id="clear" class="danger">Clear grid</button>
+        </div>
+        <div class="items">
+          <button id="importBtn">Import JSON</button>
+          <button id="exportAll">Export JSON</button>
+          <button id="exportOne" title="Export only the current arrangement">Export this garden</button>
+          <button id="exportPng">Export PNG</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="menuExtra"></div>
+      </div>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div id="saveState" role="status"></div>
+  <span id="zoomGroup">
+    <button id="zoomOut" class="icon-btn" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+    <button id="zoomFit" class="icon-btn" data-icon="fit" title="Fit the whole grid">Fit grid</button>
+    <button id="zoomIn" class="icon-btn" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+  </span>
+  <button class="side-toggle desktop-only" data-side="right" data-icon="panel" title="Show or hide gradient, breeding and grid info (])">Gradient &amp; Breeding</button>
+  <button id="menuBtn" class="phone-only icon-btn" data-sheet="menu" data-icon="dots" aria-label="Garden menu"></button>
+</header>
+
+<main>
+  <aside id="left" class="sheet" data-name="flowers" aria-label="Flower collection">
+    <div class="sheet-title">Flowers<button class="sheet-close" data-icon="close">Close</button></div>
+    <div id="filters">
+      <div class="row">
+        <input id="search" type="search" placeholder="Search name or colour">
+        <div class="dropdown" id="atlasMenu">
+          <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Atlas actions" title="Atlas actions"></button>
+          <div class="drop-panel">
+            <span class="drop-label" id="ownedCount"></span>
+            <div class="items">
+              <button id="ownShown" title="Mark every listed flower as owned">Mark listed as owned</button>
+              <button id="unownShown" title="Mark every listed flower as unowned">Mark listed as unowned</button>
+              <button id="pickToggle">Tick flowers for gradient</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <select id="filterSpecies" class="wide" aria-label="Filter by species"><option value="">All species</option></select>
+        <select id="filterOwned" class="wide" aria-label="Filter by ownership">
+          <option value="all">All flowers</option>
+          <option value="owned">Owned</option>
+          <option value="unowned">Unowned</option>
+          <option value="breedable">Breedable now</option>
+        </select>
+      </div>
+      <div class="row" id="pickBar"><span class="wide">Ticking flowers for the gradient</span><button id="pickDone">Done</button></div>
+    </div>
+    <div id="list"></div>
+    <section id="detailSection" aria-label="Current flower"><div id="detail"></div></section>
+  </aside>
+
+  <div id="stageCol">
+    <div id="stageBox">
+      <div id="stage">
+        <div id="gridWrap"><div id="grid" tabindex="0" aria-label="Flower grid. Use arrow keys to move the cursor, Enter to apply the current tool."></div></div>
+      </div>
+      <div id="inspectCard" hidden></div>
+      <div id="plantPanel" hidden>
+        <button id="plantToggle"></button>
+        <div id="plantRows"></div>
+      </div>
+      <div id="float">
+        <div id="areaBar" class="pill" hidden>
+          <span></span>
+          <button id="areaGradient" data-icon="gradient">Gradient</button>
+          <button id="areaFill" data-icon="fill">Fill</button>
+          <button id="areaErase" data-icon="erase">Erase</button>
+          <button id="areaCopy" data-icon="copy" title="Copy (Ctrl+C)">Copy</button>
+          <button id="areaMirrorRight" data-icon="mirrorRight" title="Add a mirrored copy to the right">Mirror right</button>
+          <button id="areaMirrorDown" data-icon="mirrorDown" title="Add a mirrored copy below">Mirror down</button>
+          <button id="areaNone" data-icon="close" title="Deselect">Deselect</button>
+        </div>
+        <div id="pasteBar" class="modeBar pill" hidden>
+          <span></span>
+          <button id="turnH" data-icon="mirrorRight" title="Flip left and right">Flip L/R</button>
+          <button id="turnV" data-icon="mirrorDown" title="Flip top and bottom">Flip U/D</button>
+          <button id="turnR" data-icon="rotate">Rotate</button>
+          <button id="pasteDone" class="on">Done</button>
+        </div>
+        <div id="plantBar" class="modeBar pill" hidden>
+          <span></span>
+          <button id="plantReset">Reset marks</button>
+        </div>
+        <div id="toolOptions" class="pill" hidden>
+          <div class="options" id="sizeOptions" aria-label="Brush size">
+            <span class="seg"><button data-size="1">1x1</button><button data-size="2">2x2</button><button data-size="3">3x3</button></span>
+          </div>
+          <div class="options" id="shapeOptions" hidden>
+            <span class="seg"><button data-shape="rect" data-icon="rect" title="Rectangle"></button><button data-shape="ellipse" data-icon="ellipse" title="Ellipse"></button><button data-shape="triangle" data-icon="triangle" title="Triangle"></button></span>
+            <span class="seg"><button data-fill="filled" data-icon="filled" title="Filled"></button><button data-fill="outline" data-icon="outline" title="Outline"></button></span>
+            <label class="check" id="shapeWidthLabel">Border
+              <select id="shapeWidth"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+            </label>
+            <select id="shapeDir" aria-label="Triangle direction">
+              <option value="up">Up</option><option value="down">Down</option><option value="left">Left</option><option value="right">Right</option>
+            </select>
+            <label class="check" title="Same width and height"><input type="checkbox" id="shapeSquare"> 1:1</label>
+          </div>
+          <div class="options" id="pathPanel" hidden>
+            <label class="check"><input type="checkbox" id="pathAvoid" checked> Route around flowers</label>
+            <button id="clearPaths" class="danger">Remove all paths</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="toolbar">
+      <div id="toolPick">
+        <button id="toolBtn" class="phone-only" aria-haspopup="true" aria-expanded="false" title="Choose a tool"></button>
+        <div id="tools">
+          <button data-tool="inspect" data-icon="inspect" data-key="I">Inspect</button>
+          <button data-tool="paint" data-icon="paint" data-key="B">Paint</button>
+          <button data-tool="move" data-icon="move" data-key="V">Move</button>
+          <button data-tool="erase" data-icon="erase" data-key="E">Erase</button>
+          <button data-tool="shape" data-icon="shape" data-key="S">Shape</button>
+          <button data-tool="path" data-icon="path" data-key="P">Path</button>
+          <button data-tool="area" data-icon="area" data-key="M">Area</button>
+          <button data-tool="plant" data-icon="plant" data-key="G">Plant</button>
+        </div>
+      </div>
+      <div id="actions">
+        <button id="brushChip" data-sheet="flowers" aria-label="Current flower, open the collection"><span class="gem"><img alt=""></span><span class="label"></span></button>
+        <button id="undo" class="icon-btn" data-icon="undo" title="Undo (Ctrl+Z)">Undo</button>
+        <button id="redo" class="icon-btn" data-icon="redo" title="Redo (Ctrl+Y)">Redo</button>
+        <button id="panelBtn" class="phone-only icon-btn" data-sheet="panel" data-icon="panel" aria-label="Gradient, breeding and grid info"></button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="right" class="sheet show-gradient" data-name="panel">
+    <div class="side-head">
+      <button data-panel="gradient">Gradient</button>
+      <button data-panel="breeding">Breeding</button>
+      <button data-panel="info">This grid</button>
+      <button class="sheet-close phone-only icon-btn" data-icon="close">Close</button>
+    </div>
+    <section class="pad" data-tab="gradient" id="gradientPanel">
+      <div class="row">
+        <select id="orgMode" aria-label="Gradient mode" class="wide">
+          <option value="sort">Sort a set of flowers</option>
+          <option value="blend">Blend from one flower to another</option>
+        </select>
+      </div>
+      <div id="sortOptions">
+        <div class="row">
+          <select id="orgSource" class="wide" aria-label="Flowers to sort">
+            <option value="picked">Ticked in collection</option>
+            <option value="owned">All owned</option>
+            <option value="all">All flowers</option>
+            <option value="grid">Flowers on the grid</option>
+            <option value="area">Flowers in selected area</option>
+          </select>
+        </div>
+        <div class="row" id="pickRow">
+          <button id="pickFlowers">Tick flowers</button>
+          <button id="clearPicked" class="quiet">Untick all</button>
+        </div>
+        <div class="row">
+          <select id="orgSort" class="wide" aria-label="Sort method">
+            <option value="spectrum">Smooth rainbow (skips misfits)</option>
+            <option value="rainbow">Rainbow (every flower)</option>
+            <option value="smooth">Smoothest transition</option>
+            <option value="light">Light to dark</option>
+          </select>
+          <button id="orgReverse" class="icon-btn" data-icon="swap" title="Reverse the order">Reverse</button>
+        </div>
+      </div>
+      <div id="blendOptions" hidden>
+        <div class="row"><label class="end-label">Start <span class="chip" id="startChip"></span></label><select id="blendStart" class="wide"></select></div>
+        <div class="row" id="endRow"><label class="end-label">End <span class="chip" id="endChip"></span></label><select id="blendEnd" class="wide"></select></div>
+        <div class="row"><button id="blendAddStop" class="quiet" data-icon="plus">Add stop</button><button id="blendSwap" class="quiet" data-icon="swap">Swap ends</button></div>
+        <div class="variety">
+          <input type="range" id="blendVariety" min="0" max="100" step="5" value="0" aria-label="Smoother blending or more flowers">
+          <div class="ends"><span>Smoother</span><span id="varietyCount"></span><span>More flowers</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <select id="orgPattern" class="wide" aria-label="Layout pattern">
+          <option value="columns">Vertical bands</option>
+          <option value="rows">Horizontal bands</option>
+          <option value="diagonal">Diagonal</option>
+          <option value="rings">Rings from centre</option>
+          <option value="snake">Snake (cell by cell)</option>
+        </select>
+      </div>
+      <div class="row"><button id="orgSelect" data-icon="area">Select area</button><button id="orgWhole" class="quiet">Whole grid</button></div>
+      <details class="more">
+        <summary>More options</summary>
+        <div class="row"><label class="check"><input type="checkbox" id="orgOwned"> Only owned flowers</label></div>
+        <div class="row"><label class="check"><input type="checkbox" id="orgFill" checked> Fill whole area</label></div>
+        <div class="row">
+          <select id="orgOverflow" aria-label="When there are more colours than room" class="wide">
+            <option value="compress">Too many: compress, keep ends</option>
+            <option value="cut">Too many: cut off the end</option>
+          </select>
+        </div>
+      </details>
+      <canvas id="miniPreview" aria-label="Preview of the gradient"></canvas>
+      <p class="hint" id="orgTarget"></p>
+      <div class="chips" id="preview"></div>
+      <p class="hint" id="previewHint">Tap a colour to leave that flower out.</p>
+      <div id="leftOut" hidden>
+        <div class="row"><span class="hint wide">Left out (tap to bring back)</span><button id="restoreAll" class="quiet">Restore all</button></div>
+        <div class="chips"></div>
+      </div>
+      <div class="row apply"><button id="orgApply" class="on wide">Place gradient</button></div>
+    </section>
+    <section class="pad" data-tab="breeding" id="breedPanel">
+      <div class="row segmented">
+        <button data-breed="all" class="on">All</button>
+        <button data-breed="ready">Ready now</button>
+        <button data-breed="missing">Not owned</button>
+      </div>
+      <div class="row"><select id="breedSpecies" aria-label="Species" class="wide"><option value="">All species</option></select></div>
+      <details class="more">
+        <summary>How breeding works</summary>
+        <p class="hint">Plant the two parents side by side, leave empty cells next to them and water daily. The new colour can sprout in an empty neighbouring cell.</p>
+      </details>
+      <div id="breedList"></div>
+    </section>
+    <section class="pad" data-tab="info">
+      <div id="tally"></div>
+    </section>
+    <section class="pad" data-tab="info">
+      <details class="more">
+        <summary>Flower colours</summary>
+        <p class="hint">Petal colours were measured from in-game icons. Lighting in game may differ; you can sample your own screenshot.</p>
+        <div class="row"><button id="shotBtn">Sample from screenshot</button></div>
+      </details>
+      <details class="more">
+        <summary>About this fan project</summary>
+        <p class="hint">Bloom Grid is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by HoYoverse. No game artwork is included.</p>
+        <p class="hint">Flower names, rarities and breeding pairs: loneywork/petit-helper (MIT). Petunia pairs: community guides.</p>
+        <details class="licence">
+        <summary>MIT License</summary>
+        <p>Copyright (c) 2026 Niclas (Bloom Grid)<br>Copyright (c) 2026 loneywork (flower data from petit-helper)</p>
+        <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+        <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+        <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+      </details>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<dialog id="shotDialog">
+  <h2>Sample a colour from a screenshot</h2>
+  <div class="row">
+    <input type="file" id="shotFile" accept="image/*">
+    <span id="shotTarget" class="hint"></span>
+  </div>
+  <canvas id="shotCanvas" width="0" height="0"></canvas>
+  <p class="hint">Pick a flower in the collection first, then click a lit petal in the image. The image stays on your device.</p>
+  <div class="row">
+    <span id="shotSwatch" class="chip"></span><span id="shotHex">No sample yet</span>
+    <button id="shotApply" disabled>Use for this flower</button>
+    <button id="shotClose">Close</button>
+  </div>
+</dialog>
+<div id="callout" hidden><span class="chip"></span><span></span></div>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<dialog id="ask">
+  <form method="dialog">
+    <p id="askText"></p>
+    <div class="row"><input id="askInput" type="text" maxlength="60" class="wide" aria-labelledby="askText"></div>
+    <div class="row end"><button value="cancel">Cancel</button><button value="ok" class="on">OK</button></div>
+  </form>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

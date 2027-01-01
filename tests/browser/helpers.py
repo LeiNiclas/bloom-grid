@@ -1,0 +1,29 @@
+"""Open the menu, tab or fold that holds a control before the test uses it, like a user would."""
+from playwright.sync_api import Page
+
+_REVEAL = """sel => {
+  const node = document.querySelector(sel);
+  if (!node) return;
+  const tools = node.closest('#tools');
+  if (tools && !node.checkVisibility()) document.querySelector('#toolBtn').click();
+  const drop = node.closest('.dropdown');
+  if (drop && node.closest('.drop-panel') && !node.checkVisibility()) drop.querySelector('.drop-btn').click();
+  const tab = node.closest('#right section[data-tab]');
+  if (tab && !tab.checkVisibility()) document.querySelector(`[data-panel=${tab.dataset.tab}]`)?.click();
+  const fold = node.closest('details:not([open])');
+  if (fold && !node.matches('summary')) fold.open = true;
+}"""
+
+def _wrap(name):
+    original = getattr(Page, name)
+    def method(self, selector, *args, **kwargs):
+        if selector.startswith(('#', '.', 'button[data-tool', '[data-')):
+            try:
+                self.evaluate(_REVEAL, selector)
+            except Exception:
+                pass
+        return original(self, selector, *args, **kwargs)
+    setattr(Page, name, method)
+
+for _name in ('click', 'tap', 'fill', 'select_option', 'check', 'uncheck'):
+    _wrap(_name)

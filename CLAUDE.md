@@ -1,0 +1,50 @@
+# Bloom Grid
+
+Unofficial flower layout planner for the game Petit Planet: a dark, minimal, functional web app.
+Vanilla JavaScript (ES modules) and CSS, built with Vite. No framework, no backend, no external requests.
+
+## Working rules
+
+- Code comments and everything in the app are in English.
+- No emojis.
+- Keep the UI uncluttered, especially on phones: few permanent controls, rarely used things in menus or folds.
+- When asked for a UI change, do not change behaviour.
+- `npm run build` must keep producing a working `dist-single/index.html`.
+
+## Commands
+
+```bash
+npm ci
+npm run dev          # local server
+npm test             # unit tests (colour maths, breeding paths, shapes)
+npm run build        # dist/ for hosting, dist-single/index.html standalone
+npm run build:test   # dist-test/ with module exports on window, needed by the browser tests
+```
+
+Browser tests (Python, Playwright), run after `npm run build:test`:
+
+```bash
+pip install -r tests/browser/requirements.txt
+python -m playwright install chromium
+python tests/browser/run.py            # all, or e.g. `run.py tools layout`
+```
+
+They only cover Chromium with simulated phone sizes. Nothing has been tested on a real phone,
+Safari or Firefox yet.
+
+## Structure
+
+- `index.html` markup of the whole app, `src/styles/app.css` all styles (desktop, phone, landscape)
+- `src/core` state, persistence, undo, shapes, breeding paths
+- `src/colour` colour maths and gradients (no DOM access)
+- `src/grid` cell drawing and the tiled canvas renderer (keep large grids fast)
+- `src/features` tools and input; `src/ui` toolbar, panels, dialogs, icons
+- `src/data/flowers.js` flowers, rarities and breeding pairs
+
+## Things to know
+
+- Saved data lives in localStorage under `bloomGrid.v1`. Keep old saves and JSON exports loadable.
+- Rarity tiers follow the sell price in the community data. The frame colours are approximations.
+- The three Petunia pairs are unconfirmed.
+- No game artwork: all flower symbols and icons are drawn by the app. Keep the fan project notice
+  and both MIT copyright lines.
