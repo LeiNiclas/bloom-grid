@@ -41,8 +41,8 @@ Keyboard:
 | --- | --- |
 | I, B, V, E | Inspect, Paint, Move, Erase |
 | S, P, M, G | Shape, Ground, Area, Plant |
-| Arrow keys, then Enter or Space | Move the grid cursor and use the tool |
-| Delete or Backspace | Erase the cell or the selected area |
+| Arrow keys, then Enter or Space | Move the grid cursor and use the tool (the grid must have the focus) |
+| Delete or Backspace | Erase the cell or the selected area (not in Plant mode; the grid must have the focus) |
 | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
 | Ctrl+C, Ctrl+V | Copy the selected area, paste |
 | `[` and `]` | Show or hide the atlas and the side panel |

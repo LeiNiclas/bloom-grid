@@ -50,6 +50,7 @@
         <div class="items">
           <button id="lookBtn">Appearance</button>
           <button id="resourcesBtn">Resources</button>
+          <button id="shortcutsBtn">Keyboard shortcuts</button>
           <button id="tourBtn">Show tutorial</button>
         </div>
       </div>
@@ -368,6 +369,38 @@
         <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
       </details>
   </details>
+  <form method="dialog" class="row end"><button class="on" autofocus>Done</button></form>
+</dialog>
+<dialog id="shortcuts" aria-labelledby="shortcutsTitle">
+  <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+  <p class="hint">Tool and panel keys are off while a dialog or a text field has the focus. On a Mac, use Cmd instead of Ctrl.</p>
+  <h2>Tools</h2>
+  <table class="keys">
+    <tr><td><kbd>I</kbd> <kbd>B</kbd> <kbd>V</kbd> <kbd>E</kbd></td><td>Inspect, Paint, Move, Erase</td></tr>
+    <tr><td><kbd>S</kbd> <kbd>P</kbd> <kbd>M</kbd> <kbd>G</kbd></td><td>Shape, Ground, Area, Plant</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Show or hide the atlas and the side panel</td></tr>
+  </table>
+  <h2>Grid</h2>
+  <p class="hint">These work when the grid has the focus: click it or press Tab to reach it.</p>
+  <table class="keys">
+    <tr><td><kbd>Arrow keys</kbd></td><td>Move the grid cursor</td></tr>
+    <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Use the current tool on the cursor cell</td></tr>
+    <tr><td><kbd>Delete</kbd> or <kbd>Backspace</kbd></td><td>Erase the cell or the selected area (not in Plant mode)</td></tr>
+  </table>
+  <h2>Editing</h2>
+  <table class="keys">
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy the selected area</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste the copied area</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Cancel, or close menus and panels</td></tr>
+  </table>
+  <h2>Mouse with a key</h2>
+  <table class="keys">
+    <tr><td><kbd>Shift</kbd> and drag</td><td>Fill a rectangle (Paint and Ground); keeps a square or circle (Shape)</td></tr>
+    <tr><td><kbd>Alt</kbd> and click</td><td>Pick the flower under the pointer</td></tr>
+    <tr><td>Right-click</td><td>Erase</td></tr>
+  </table>
   <form method="dialog" class="row end"><button class="on" autofocus>Done</button></form>
 </dialog>
 <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">

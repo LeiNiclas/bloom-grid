@@ -339,6 +339,16 @@ header h1 { font-size: 16px; }
 #resources a { color: var(--accent); }
 #resources .licence p { margin: 6px 0; }
 
+/* Keyboard shortcuts dialog */
+#shortcuts { width: min(460px, 94vw); overflow: auto; overscroll-behavior: contain; font-size: 12px; }
+#shortcuts p { margin: 0 0 8px; }
+#shortcuts h2 { margin-top: 12px; }
+#shortcuts table.keys { width: 100%; border-collapse: collapse; }
+#shortcuts table.keys td { padding: 3px 10px 3px 0; vertical-align: top; }
+#shortcuts table.keys td:first-child { white-space: nowrap; }
+#shortcuts table.keys td:last-child { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+#shortcuts table.keys td:first-child { width: 40%; }
+#shortcuts kbd { font: inherit; font-weight: 600; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 
 /* Motion: short, and only in answer to something the user did. */
 button { transition: transform .1s ease-out; }

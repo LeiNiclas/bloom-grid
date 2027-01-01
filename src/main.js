@@ -12,6 +12,7 @@ import { firstVisit, initState, loadProblem, storageWorks } from './core/state.j
 import { initTour, startTour } from './ui/tour.js';
 import { initAppearance } from './ui/appearance.js';
 import { initResources } from './ui/resources.js';
+import { initShortcuts } from './ui/shortcuts.js';
 import { prefs } from './ui/shell.js';
 import { initDialogs, toast } from './ui/dialogs.js';
 import { initSvgIcons } from './ui/svg.js';
@@ -31,6 +32,7 @@ initLayout();
 initShell();
 initAppearance();
 initResources();
+initShortcuts();
 initToolOptions();
 initPlantPanel();
 initBreeding();
