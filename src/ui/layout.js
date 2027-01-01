@@ -67,7 +67,7 @@ export function initLayout() {
   $('orgReverse').onclick = () => { ui.reverse = !ui.reverse; renderOrganiser(); };
   $('clearPicked').onclick = () => { ui.picked.clear(); renderList(); renderOrganiser(); };
   document.addEventListener('keydown', e => {
-    if (e.target.matches('input:not([type=checkbox]), select, textarea') || $('shotDialog').open || $('ask').open) return;
+    if (e.target.matches('input:not([type=checkbox]), select, textarea') || $('shotDialog').open || $('ask').open || $('tour').open) return;
     const key = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) {
       if (key === 'c' && ui.area && !String(window.getSelection())) { e.preventDefault(); copyArea(); }

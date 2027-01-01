@@ -48,9 +48,12 @@ export function sanitize(raw) {
 }
 export let storageWorks = true;
 export let loadProblem = '';
+/* Nothing was saved yet: someone new to the app. */
+export let firstVisit = false;
 export function load() {
   let text = null;
   try { text = localStorage.getItem(STORAGE_KEY); } catch (e) { storageWorks = false; }
+  firstVisit = storageWorks && !text;
   if (!text) return defaultState();
   try { return sanitize(JSON.parse(text)); }
   catch (e) {

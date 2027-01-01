@@ -17,6 +17,7 @@ in the browser's local storage and can be exported as JSON or PNG.
 - Rarity (Common, Uncommon, Rare, Stellar) shown as icon frame and name
 - Brush sizes 1x1 to 3x3 and a shape tool (rectangle, ellipse, triangle; filled or outline)
 - Full breeding chain for every flower, and a "still to plant" list in planting mode
+- Short guided tour on the first visit, also in the garden menu
 - Works on desktop and phone
 
 ## Development

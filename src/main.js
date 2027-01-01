@@ -8,7 +8,9 @@ import { initBreeding } from './ui/breeding.js';
 import { initToolOptions } from './ui/tool-options.js';
 import { initPlantPanel } from './ui/plant-panel.js';
 import { initShell } from './ui/shell.js';
-import { initState, loadProblem, storageWorks } from './core/state.js';
+import { firstVisit, initState, loadProblem, storageWorks } from './core/state.js';
+import { initTour, startTour } from './ui/tour.js';
+import { prefs } from './ui/shell.js';
 import { initDialogs, toast } from './ui/dialogs.js';
 import { initSvgIcons } from './ui/svg.js';
 import { initInput } from './features/input.js';
@@ -34,7 +36,12 @@ fillBlendSelects();
 renderAll();
 setTool('paint');
 arrangeControls();
-requestAnimationFrame(() => zoomToFit(false));
+initTour();
+requestAnimationFrame(() => {
+  zoomToFit(false);
+  /* Not in the test build, where it would cover the app in every test. */
+  if (import.meta.env.MODE !== 'test' && firstVisit && !prefs.tourSeen) startTour();
+});
 if (!storageWorks) Object.assign($('saveState'), { textContent: 'No storage!', style: 'color: var(--danger)' });
 if (!storageWorks) toast('This browser blocks local storage. Use Export JSON to keep your work.');
 else if (loadProblem) toast(loadProblem);

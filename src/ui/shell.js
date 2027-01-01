@@ -11,7 +11,7 @@ import { renderList } from './collection.js';
 import { SORTS } from '../core/sort.js';
 
 const PREFS_KEY = 'bloomGrid.ui';
-export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species' };
+export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', tourSeen: false };
 
 export function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* a convenience only */ }
@@ -82,6 +82,7 @@ export function initShell() {
   if (stored && typeof stored === 'object') {
     for (const key of ['left', 'right']) if (typeof stored[key] === 'boolean') prefs[key] = stored[key];
     if (stored.panel === 'info' || stored.panel === 'breeding') prefs.panel = stored.panel;
+    prefs.tourSeen = stored.tourSeen === true;
     for (const key of ['atlasSort', 'tallySort']) if (SORTS.includes(stored[key])) prefs[key] = stored[key];
   } else if (window.innerWidth < 950) prefs.right = false;
   apply();

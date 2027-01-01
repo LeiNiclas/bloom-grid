@@ -41,6 +41,9 @@
           <input id="importFile" type="file" accept=".json,application/json" hidden>
         </div>
         <div id="menuExtra"></div>
+        <div class="items">
+          <button id="tourBtn">Show tutorial</button>
+        </div>
       </div>
     </div>
   </div>
@@ -307,6 +310,20 @@
     <span id="shotSwatch" class="chip"></span><span id="shotHex">No sample yet</span>
     <button id="shotApply" disabled>Use for this flower</button>
     <button id="shotClose">Close</button>
+  </div>
+</dialog>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+  <div id="tourSpot"></div>
+  <div id="tourCard">
+    <p class="hint" id="tourCount"></p>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <div class="row">
+      <button id="tourSkip" class="quiet">Skip</button>
+      <span class="wide"></span>
+      <button id="tourBack">Back</button>
+      <button id="tourNext" class="on">Next</button>
+    </div>
   </div>
 </dialog>
 <div id="callout" hidden><span class="chip"></span><span></span></div>
