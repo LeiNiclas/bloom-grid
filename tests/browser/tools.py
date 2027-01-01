@@ -85,7 +85,7 @@ with sync_playwright() as p:
     ins=pg.locator('#inspectCard .chain:visible')
     check('inspect shows full chain', ins.count()>=1 and ins.first.locator('li').count()>=3, ins.count())
     txt=ins.first.inner_text() if ins.count() else ''
-    check('chain text', 'How to breed it' in txt and 'Start with' in txt, txt[:200])
+    check('chain text', 'How to breed it' in txt and 'Start with' not in txt, txt[:200])
     pg.screenshot(path='v_inspect.png')
     pg.mouse.click(*cell(2,0)); pg.wait_for_timeout(150); pg.screenshot(path='v_inspect_base.png')
 

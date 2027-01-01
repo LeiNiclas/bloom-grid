@@ -286,7 +286,6 @@
   "breed.unconfirmed": " - unconfirmed pair",
   "breed.bred": "{have}/{total} bred",
   "breed.baseColours": "Base colours: {source}",
-  "breed.seedShop": "seed shop",
   "breed.islets": "Starsea Islets",
   "breed.nothingReady": "Nothing is ready to breed. Mark the flowers you have as owned.",
   "breed.everyColour": "You have every bred colour here.",
@@ -299,14 +298,13 @@
     "one": "{n} cross to get them, in this order",
     "other": "{n} crosses to get them, in this order"
   },
-  "recipe.seeds": "seeds from the seed shop",
   "recipe.islets": "found on Starsea Islets",
-  "recipe.base": "Base colour: {source}",
+  "recipe.base": "Base colour",
+  "recipe.baseFrom": "Base colour: {source}",
   "recipe.title": {
     "one": "How to breed it ({n} cross)",
     "other": "How to breed it ({n} crosses)"
   },
-  "recipe.startWith": "Start with ({source}):",
   "recipe.or": "or",
   "recipe.unconfirmed": "Unconfirmed pair from community guides.",
   "gradient.fixed": "{name} is a start, end or stop. Change it above.",

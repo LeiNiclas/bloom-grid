@@ -75,7 +75,7 @@ export function renderBreeding() {
     const children = [...new Set(all.map(r => r[2]))];
     nodes.push(el('div', { className: 'species' }, el('b', { textContent: speciesName(name) }),
       el('span', { textContent: t('breed.bred', { have: children.filter(isOwned).length, total: children.length }) })));
-    nodes.push(el('p', { className: 'hint base', textContent: t('breed.baseColours', { source: SHOP_SPECIES.has(name) ? t('breed.seedShop') : t('breed.islets') }) }));
+    if (!SHOP_SPECIES.has(name)) nodes.push(el('p', { className: 'hint base', textContent: t('breed.baseColours', { source: t('breed.islets') }) }));
     nodes.push(...shown.map(card));
   }
   if (!nodes.length) nodes.push(el('p', { className: 'hint', textContent: filter === 'ready'
