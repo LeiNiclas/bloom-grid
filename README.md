@@ -110,13 +110,13 @@ The garden menu has:
 ### Interface
 
 - Works on desktop and phone
-- Themes: dark, light, night garden, twilight or your own two colours
+- Themes: dark, light, pastel petals, night garden, twilight or your own two colours
 - A short guided tour on the first visit, also available from the garden menu
 - A "Resources" dialog in the garden menu that lists the sources
 
 <img src="docs/screenshots/phone.png" alt="Bloom Grid on a phone" width="300">
 
-![The four themes side by side: light, dark, night garden and twilight](docs/screenshots/themes.png)
+![The five themes side by side: light, pastel petals, dark, night garden and twilight](docs/screenshots/themes.png)
 
 ## Resources
 

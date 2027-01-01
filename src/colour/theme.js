@@ -20,6 +20,14 @@ const LIGHT = {
 export const PRESETS = {
   dark: { label: 'Dark', tokens: DARK },
   light: { label: 'Light', tokens: LIGHT },
+  petals: {
+    label: 'Pastel petals',
+    tokens: {
+      ...LIGHT, bg: '#fbeaf0', panel: '#fffafc', raised: '#f8e0e9', hover: '#f3d2de', line: '#f0d5df', border: '#e5bccb', ring: '#b98798',
+      text: '#3a1f2a', muted: '#805868', accent: '#ad3a6b', cell: '#f6dde6', gridline: '#e3bdca', path: '#bd9c86', water: '#79aed6',
+      veil: 'rgba(251,234,240,.72)'
+    }
+  },
   garden: {
     label: 'Night garden',
     tokens: {
