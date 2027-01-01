@@ -8,7 +8,7 @@
  */
 import { $ } from '../core/dom.js';
 import { arr, owned, state } from '../core/state.js';
-import { ui } from '../core/ui.js';
+import { coarse, ui } from '../core/ui.js';
 import { BY_ID, RARITIES } from '../data/flowers.js';
 import { footprint } from '../core/shapes.js';
 import { isStroke, keepsFlower, material, shapeAt } from '../features/editing.js';
@@ -16,7 +16,7 @@ import { colorOf } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
 import { breedingPairs, drawFlowerCell, drawGroundCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
-import { GROUNDS, groundAt } from '../core/ground.js';
+import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
 
 export const AXIS = 18;
 const TILE = 8;
@@ -284,6 +284,7 @@ export function renderGrid() {
   updateTiles(scene);
   if (blooms.size) scheduleRender();
   renderAreaBar();
+  renderEmptyHint(a);
   $('pasteBar').hidden = !ui.pasting;
   if (ui.pasting) $('pasteBar').firstElementChild.textContent = `${ui.stamp.label || `Paste ${ui.stamp.w}x${ui.stamp.h}`}: tap the ${ui.stamp.label ? 'left' : 'top left'} cell`;
   renderPlantBar();
@@ -295,6 +296,13 @@ export function scheduleRender() { if (!frame) frame = requestAnimationFrame(() 
 export function initRenderer() {
   stage.addEventListener('scroll', scheduleRender, { passive: true });
   new ResizeObserver(scheduleRender).observe(stage);
+}
+
+/* Tells someone with an empty bed how to start. */
+function renderEmptyHint(a) {
+  const show = !Object.keys(a.cells).length && !groundCells(a).length && !ui.drag && !ui.pasting;
+  $('emptyHint').hidden = !show;
+  if (show) $('emptyHint').textContent = `Pick a flower, then ${coarse.matches ? 'tap' : 'click'} the grid`;
 }
 
 export function renderAreaBar() {
