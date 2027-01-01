@@ -494,3 +494,9 @@ button:active:not(:disabled) { transform: scale(.94); }
   #undo, #redo, #panelBtn { width: 48px; height: 40px; min-height: 40px; }
   .sheet { height: 94dvh; left: auto; width: min(460px, 100%); }
 }
+
+/* German words and flower names are longer: let them break instead of being cut off. */
+:lang(de) .flower .name { white-space: normal; }
+:lang(de) .flower .name, :lang(de) .bloom span, :lang(de) #tally td, :lang(de) .detail-head b { hyphens: auto; overflow-wrap: anywhere; }
+:lang(de) .via-row button { font-size: 12px; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 420px) { :lang(de) #shortcuts table.keys td:first-child { white-space: normal; } }
