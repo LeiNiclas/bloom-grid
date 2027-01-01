@@ -325,6 +325,15 @@ header h1 { font-size: 16px; }
 .swatch { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--ring); }
 .swatch i { width: 8px; height: 8px; border-radius: 50%; }
 
+/* Resources dialog */
+#resources { width: min(480px, 94vw); overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; font-size: 12px; }
+#resources p { margin: 0 0 12px; }
+#resources ul { margin: 0 0 12px; padding-left: 18px; }
+#resources li { margin-bottom: 6px; }
+#resources li ul { margin: 4px 0 0; }
+#resources a { color: var(--accent); }
+#resources .licence p { margin: 6px 0; }
+
 /* Motion: short, and only in answer to something the user did. */
 button { transition: transform .1s ease-out; }
 button:active:not(:disabled) { transform: scale(.94); }

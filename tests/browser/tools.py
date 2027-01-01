@@ -89,7 +89,11 @@ with sync_playwright() as p:
     pg.screenshot(path='v_inspect.png')
     pg.mouse.click(*cell(2,0)); pg.wait_for_timeout(150); pg.screenshot(path='v_inspect_base.png')
 
-    pg.click('[data-panel=info]'); pg.evaluate("document.querySelectorAll('#right details').forEach(d=>d.open=true)"); check('licence shown', 'MIT' in pg.inner_text('#right') and 'unofficial' in pg.inner_text('#right').lower()); pg.screenshot(path='v_info.png')
+    pg.click('[data-panel=info]'); pg.screenshot(path='v_info.png')
+    requests=[]; seen=lambda r: None if r.url.startswith(('data:','blob:')) else requests.append(r.url); pg.on('request',seen)
+    pg.click('#mainMenu .drop-btn'); pg.click('#resourcesBtn'); pg.evaluate("document.querySelectorAll('#resources details').forEach(d=>d.open=true)"); pg.wait_for_timeout(300)
+    about=pg.inner_text('#resources'); check('licence shown', 'MIT' in about and 'unofficial' in about.lower()); pg.screenshot(path='v_resources.png')
+    check('resources cause no network requests', not requests, requests); pg.remove_listener('request',seen); pg.click('#resources form button')
     pg.click('[data-panel=breeding]'); pg.screenshot(path='v_breed.png')
 
     for vw,vh in [(390,760),(320,568),(844,390)]:
