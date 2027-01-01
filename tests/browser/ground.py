@@ -115,6 +115,12 @@ with sync_playwright() as p:
     pg.click('[data-tool=move]'); drag((1, 1), (5, 1)); drag((3, 3), (6, 3))
     check('move drags path and water', ev('arr().paths') == ['5,1'] and ev('arr().water') == ['6,3'], [ev('arr().paths'), ev('arr().water')])
 
+    # the toolbar keeps its height whatever the chip shows
+    height = lambda: ev("document.getElementById('toolbar').getBoundingClientRect().height")
+    pg.click('[data-tool=ground]'); pg.click('[data-ground=path]'); on_path = height()
+    pg.click('[data-ground=water]')
+    check('toolbar height is the same for path and water', on_path == height(), [on_path, height()])
+
     # a save from before water existed
     pg.wait_for_timeout(500)
     ev("""localStorage.setItem('bloomGrid.v1', JSON.stringify({version:1, owned:[], colors:{}, current:'a1',
