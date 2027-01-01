@@ -28,6 +28,19 @@ export function setTheme(id) {
   paint(); savePrefs(); renderChoices(); renderAll();
 }
 
+/*
+ * A colour picker reports every movement, and repainting the whole app for each one stutters. The
+ * theme follows once the pointer rests. The picker gives no reliable sign of being let go.
+ */
+const REST_MS = 150;
+let pending = 0;
+
+function applyPicked() {
+  clearTimeout(pending); pending = 0;
+  prefs.custom = { bg: $('themeBg').value, accent: $('themeAccent').value };
+  setTheme('custom');
+}
+
 export function initAppearance() {
   $('presets').replaceChildren(...Object.entries(PRESETS).map(([id, preset]) => {
     const swatch = el('span', { className: 'swatch' }, el('i'));
@@ -40,9 +53,11 @@ export function initAppearance() {
   }));
   /* Picking a colour of one's own switches to the custom theme, starting from what is on screen. */
   for (const id of ['themeBg', 'themeAccent']) $(id).oninput = () => {
-    prefs.custom = { bg: $('themeBg').value, accent: $('themeAccent').value };
-    setTheme('custom');
+    clearTimeout(pending);
+    pending = setTimeout(applyPicked, REST_MS);
   };
+  /* Closing the dialog must not lose a colour that is still waiting. */
+  $('look').addEventListener('close', () => { if (pending) applyPicked(); });
   $('lookBtn').onclick = () => {
     closeSheet();
     if (prefs.theme !== 'custom') prefs.custom = { bg: theme.bg, accent: theme.accent };
@@ -50,6 +65,7 @@ export function initAppearance() {
     $('look').showModal();
   };
   $('presets').addEventListener('click', () => {
+    clearTimeout(pending); pending = 0;
     if (prefs.theme !== 'custom') { prefs.custom = { bg: theme.bg, accent: theme.accent }; renderChoices(); }
   });
   paint(); renderChoices();
