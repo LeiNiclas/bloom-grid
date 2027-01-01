@@ -14,6 +14,7 @@ import { glyphURL } from './collection.js';
 import { edit, step } from '../core/history.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
+import { groundAt, groundCells } from '../core/ground.js';
 
 export const sourceIds = () => {
   const src = $('orgSource').value, a = arr();
@@ -29,10 +30,10 @@ export const sourceIds = () => {
   return $('orgOwned').checked ? ids.filter(id => owned.has(id)) : ids;
 };
 export const organiserArea = () => ui.area || { x: 0, y: 0, w: arr().w, h: arr().h };
-/* Free cells of the area (paths stay), grouped into gradient steps in placement order. */
+/* Free cells of the area (path and water stay), grouped into gradient steps in placement order. */
 export function gradientSteps(a, r, pattern) {
-  const paths = new Set(a.paths), cells = [];
-  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (!paths.has((r.x + x) + ',' + (r.y + y))) cells.push({ x, y });
+  const ground = new Set(groundCells(a)), cells = [];
+  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (!ground.has((r.x + x) + ',' + (r.y + y))) cells.push({ x, y });
   if (pattern === 'snake') {
     cells.sort((p, q) => p.y - q.y || (p.y % 2 ? q.x - p.x : p.x - q.x));
     return cells.map(c => [c]);
@@ -130,7 +131,7 @@ export function flowerChip(id, label, onTap) {
   return chip;
 }
 export function drawMiniPreview(plan) {
-  const mini = $('miniPreview'), r = plan.r, paths = new Set(arr().paths);
+  const mini = $('miniPreview'), r = plan.r, a = arr();
   const s = Math.max(2, Math.min(18, Math.floor(260 / r.w), Math.floor(150 / r.h)));
   mini.width = r.w * s; mini.height = r.h * s;
   const g = mini.getContext('2d');
@@ -138,8 +139,9 @@ export function drawMiniPreview(plan) {
   g.fillRect(0, 0, mini.width, mini.height);
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
     const key = (r.x + x) + ',' + (r.y + y), id = plan.cells[key];
-    if (!id && !paths.has(key)) continue;
-    g.fillStyle = id ? colorOf(BY_ID.get(id)) : theme.path;
+    const kind = !id && groundAt(a, key);
+    if (!id && !kind) continue;
+    g.fillStyle = id ? colorOf(BY_ID.get(id)) : theme[kind];
     g.fillRect(x * s, y * s, s - (s > 4 ? 1 : 0), s - (s > 4 ? 1 : 0));
   }
 }
@@ -210,7 +212,7 @@ export function initOrganiser() {
     if (!Object.keys(plan.cells).length) return;
     let replaced = 0;
     edit(a => {
-      /* The target area is replaced as a whole; paths stay where they are. */
+      /* The target area is replaced as a whole; path and water stay where they are. */
       for (const key of Object.keys(a.cells)) {
         const [x, y] = key.split(',').map(Number);
         if (inRect({ x, y }, plan.r)) { delete a.cells[key]; replaced++; }

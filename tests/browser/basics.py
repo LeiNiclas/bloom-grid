@@ -47,20 +47,6 @@ with sync_playwright() as p:
     pg.locator('.flower[data-id="teal-lily"]').drag_to(pg.locator("#grid"), target_position={"x": 18+ui_x if False else 18+ev("ui.cell")*0.5, "y": 18+ev("ui.cell")*0.5})
     check("drag from collection", st()["cells"].get("0,0") == "teal-lily")
 
-    # paths
-    pg.click("#clear"); pg.locator('.flower[data-id="white-daisy"]').click()
-    drag((4, 0), (4, 8), shift=True)
-    pg.locator('[data-tool="path"]').click(); click(1, 3); click(8, 3)
-    paths = [tuple(map(int, k.split(","))) for k in st()["paths"]]
-    cells = st()["cells"]
-    check("path routes around flowers", len(paths) > 8 and all(f"{x},{y}" not in cells for x, y in paths))
-    check("path is 4-connected", all(any(abs(x-a)+abs(y-c) == 1 for a, c in paths) for x, y in paths))
-    # order-independent shortest length: wall covers rows 0-8, so detour goes through row 9
-    check("path is shortest", len(paths) == 8 + 2*6)
-    pg.click("#undo"); pg.uncheck("#pathAvoid"); click(1, 3); click(8, 5)
-    check("L path removes flower in the way", "4,3" not in st()["cells"] and len(st()["paths"]) == 10)
-    pg.check("#pathAvoid")
-
     # arrangements
     pg.click("#arrNew"); pg.fill("#askInput", "Second bed"); pg.press("#askInput", "Enter"); pg.wait_for_timeout(80)
     check("create arrangement", st()["name"] == "Second bed" and not st()["cells"])

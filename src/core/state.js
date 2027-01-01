@@ -3,13 +3,14 @@ import { setColorSource } from '../colour/colour.js';
 import { $ } from './dom.js';
 import { undoStacks } from './history.js';
 import { ui } from './ui.js';
+import { GROUNDS } from './ground.js';
 import { glyphCache } from '../ui/collection.js';
 import { renderAll } from '../ui/toolbar.js';
 
 export const STORAGE_KEY = 'bloomGrid.v1';
 export const MAX_SIDE = 64;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-export const newArrangement = (name, w = 16, h = 12) => ({ id: uid(), name, w, h, cells: {}, paths: [], planted: {} });
+export const newArrangement = (name, w = 16, h = 12) => ({ id: uid(), name, w, h, cells: {}, paths: [], water: [], planted: {} });
 export const defaultState = () => {
   const arr = newArrangement('My garden');
   return { version: 1, owned: [], colors: {}, arrangements: [arr], current: arr.id };
@@ -30,10 +31,11 @@ export function sanitize(raw) {
     seenIds.add(id);
     const cells = {};
     for (const [key, fid] of Object.entries(a.cells || {})) if (validKey(key, w, h) && BY_ID.has(fid)) cells[key] = fid;
-    const paths = [...new Set(Array.isArray(a.paths) ? a.paths : [])].filter(k => typeof k === 'string' && validKey(k, w, h) && !cells[k]);
+    const keys = list => [...new Set(Array.isArray(list) ? list : [])].filter(k => typeof k === 'string' && validKey(k, w, h) && !cells[k]);
+    const paths = keys(a.paths), water = keys(a.water).filter(k => !paths.includes(k));
     const planted = {};
-    for (const [key, what] of Object.entries(a.planted || {})) if (validKey(key, w, h) && (what === 'path' || BY_ID.has(what))) planted[key] = what;
-    return { id, name: String(a.name || 'Arrangement ' + (i + 1)).slice(0, 60), w, h, cells, paths, planted };
+    for (const [key, what] of Object.entries(a.planted || {})) if (validKey(key, w, h) && (Object.hasOwn(GROUNDS, what) || BY_ID.has(what))) planted[key] = what;
+    return { id, name: String(a.name || 'Arrangement ' + (i + 1)).slice(0, 60), w, h, cells, paths, water, planted };
   });
   if (!arrangements.length) throw new Error('File contains no arrangements');
   const colors = {};
@@ -93,7 +95,7 @@ export function initState() {
     if (e.key !== STORAGE_KEY || !e.newValue) return;
     try { state = sanitize(JSON.parse(e.newValue)); } catch (_) { return; }
     owned = new Set(state.owned);
-    undoStacks.clear(); ui.area = null; ui.pathStart = null; glyphCache.clear();
+    undoStacks.clear(); ui.area = null; glyphCache.clear();
     renderAll();
   });
 }

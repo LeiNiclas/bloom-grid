@@ -1,3 +1,4 @@
+import { GROUNDS, groundCells } from '../core/ground.js';
 import { alpha, colorOf, oklab } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
 import { owned } from '../core/state.js';
@@ -96,14 +97,24 @@ export function drawFlowerCell(ctx, f, x, y, s) {
   }
   ctx.restore();
 }
-export function drawPathCell(ctx, set, cx, cy, x, y, s) {
-  const m = s * .2;
-  ctx.fillStyle = theme.path;
-  ctx.fillRect(x + m, y + m, s - 2 * m, s - 2 * m);
-  if (set.has((cx - 1) + ',' + cy)) ctx.fillRect(x, y + m, m + 1, s - 2 * m);
-  if (set.has((cx + 1) + ',' + cy)) ctx.fillRect(x + s - m - 1, y + m, m + 1, s - 2 * m);
-  if (set.has(cx + ',' + (cy - 1))) ctx.fillRect(x + m, y, s - 2 * m, m + 1);
-  if (set.has(cx + ',' + (cy + 1))) ctx.fillRect(x + m, y + s - m - 1, s - 2 * m, m + 1);
+/*
+ * One cell of path or water. It reaches out to neighbours of the same kind, and fills a corner when
+ * the whole 2x2 around that corner is the same kind, so blocks have no hole in the middle.
+ */
+export function drawGroundCell(ctx, kind, set, cx, cy, x, y, s) {
+  const m = s * .2, has = (dx, dy) => set.has((cx + dx) + ',' + (cy + dy));
+  /* Start and length of the near edge, the middle and the far edge. */
+  const span = from => [[from, m + 1], [from + m, s - 2 * m], [from + s - m - 1, m + 1]];
+  const xs = span(x), ys = span(y);
+  ctx.fillStyle = theme[kind];
+  ctx.beginPath();
+  for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+    if ((dx && !has(dx, 0)) || (dy && !has(0, dy)) || (dx && dy && !has(dx, dy))) continue;
+    const [left, width] = xs[dx + 1], [top, height] = ys[dy + 1];
+    ctx.rect(left, top, width, height);
+  }
+  /* One fill for all parts, so a see-through preview has no darker seams. */
+  ctx.fill();
 }
 /* Board shared by the screen canvas and the PNG export. */
 export function drawBoard(ctx, a, ox, oy, s, highlight = null) {
@@ -115,10 +126,12 @@ export function drawBoard(ctx, a, ox, oy, s, highlight = null) {
   for (let x = 0; x <= a.w; x++) { ctx.moveTo(ox + x * s + .5, oy); ctx.lineTo(ox + x * s + .5, oy + a.h * s); }
   for (let y = 0; y <= a.h; y++) { ctx.moveTo(ox, oy + y * s + .5); ctx.lineTo(ox + a.w * s, oy + y * s + .5); }
   ctx.stroke();
-  const paths = new Set(a.paths);
-  for (const key of paths) {
-    const [x, y] = key.split(',').map(Number);
-    drawPathCell(ctx, paths, x, y, ox + x * s, oy + y * s, s);
+  for (const [kind, { list }] of Object.entries(GROUNDS)) {
+    const set = new Set(a[list]);
+    for (const key of set) {
+      const [x, y] = key.split(',').map(Number);
+      drawGroundCell(ctx, kind, set, x, y, ox + x * s, oy + y * s, s);
+    }
   }
   for (const [key, id] of Object.entries(a.cells)) {
     const [x, y] = key.split(',').map(Number);
@@ -130,8 +143,8 @@ export function drawBoard(ctx, a, ox, oy, s, highlight = null) {
 /* Orthogonal neighbours that form a recipe and have a free orthogonal neighbour cell. */
 export function breedingPairs(a) {
   const pairs = [];
-  const paths = new Set(a.paths);
-  const free = (x, y) => x >= 0 && y >= 0 && x < a.w && y < a.h && !a.cells[x + ',' + y] && !paths.has(x + ',' + y);
+  const ground = new Set(groundCells(a));
+  const free = (x, y) => x >= 0 && y >= 0 && x < a.w && y < a.h && !a.cells[x + ',' + y] && !ground.has(x + ',' + y);
   const hasRoom = (x, y) => free(x - 1, y) || free(x + 1, y) || free(x, y - 1) || free(x, y + 1);
   for (const [key, id] of Object.entries(a.cells)) {
     const [x, y] = key.split(',').map(Number);

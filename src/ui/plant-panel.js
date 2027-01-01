@@ -5,6 +5,7 @@ import { phone, ui } from '../core/ui.js';
 import { BY_ID, FLOWERS } from '../data/flowers.js';
 import { renderGrid } from '../grid/renderer.js';
 import { gem } from './icons.js';
+import { GROUNDS } from '../core/ground.js';
 
 let shown = '';
 
@@ -16,7 +17,7 @@ export function renderPlantPanel(show) {
   const a = arr(), left = new Map();
   const count = id => left.set(id, (left.get(id) || 0) + 1);
   for (const [key, id] of Object.entries(a.cells)) if (a.planted[key] !== id) count(id);
-  for (const key of a.paths) if (a.planted[key] !== 'path') count('path');
+  for (const [kind, { list }] of Object.entries(GROUNDS)) for (const key of a[list]) if (a.planted[key] !== kind) count(kind);
   /* Rebuilding on every pointer move would be wasted work. */
   const sig = JSON.stringify([open, ui.highlight, [...left]]);
   if (sig === shown) return;
@@ -33,7 +34,8 @@ export function renderPlantPanel(show) {
     row.onclick = () => { ui.highlight = ui.highlight === f.id ? null : f.id; renderGrid(); };
     return row;
   });
-  if (left.has('path')) rows.push(el('div', { className: 'left-row' }, el('span', { className: 'path-swatch' }), el('span', { textContent: 'Path' }), el('b', { textContent: left.get('path') })));
+  for (const [kind, { label }] of Object.entries(GROUNDS)) if (left.has(kind)) rows.push(el('div', { className: 'left-row' },
+    el('span', { className: 'ground-swatch ' + kind }), el('span', { textContent: label }), el('b', { textContent: left.get(kind) })));
   $('plantRows').replaceChildren(...rows);
   $('plantRows').hidden = !open || !rows.length;
 }

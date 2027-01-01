@@ -93,7 +93,7 @@ with sync_playwright() as p:
     click(1, 0, button='right'); check('right click unmarks, keeps flower', ev("arr().cells['1,0']") == 'yellow-daisy' and '3 of 4' in pg.locator('#plantBar span').inner_text())
     check('tally progress', '1/2 planted' in pg.locator('#tally').inner_text(), pg.locator('#tally').inner_text())
     pg.keyboard.press('Delete'); check('delete key harmless while planting', ev('Object.keys(arr().cells).length') == 3)
-    ev("edit(a=>setFlower(a,{x:0,y:0},'blue-agapanthus'))"); check('changed cell is not planted', ev('progress().done') == 2)
+    ev("edit(a=>setContent(a,{x:0,y:0},'blue-agapanthus'))"); check('changed cell is not planted', ev('progress().done') == 2)
     pg.click('#undo'); check('undo restores mark', ev('progress().done') == 3)
     pg.wait_for_timeout(400); pg.reload(); check('marks persist', ev('progress().done') == 3)
     with pg.expect_download() as d: ev("$('exportOne').click()")

@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f'b_{name}_path.png')
         check(name+' no horizontal overflow', ev("document.documentElement.scrollWidth<=innerWidth && [document.getElementById('right')].every(n=>n.scrollWidth<=n.clientWidth)"))
         # place a pair without losing the clipboard
-        ev("ui.clip={w:1,h:1,cells:{'0,0':'white-lily'},paths:[]}")
+        ev("ui.clip={w:1,h:1,cells:{'0,0':'white-lily'},paths:[],water:[]}")
         pg.click('.cross[data-child=sky-blue-bellflower] button:has-text("Place pair")'); pg.wait_for_timeout(300)
         check(name+' placing mode', ev("ui.pasting") and 'Yellow + Teal' in pg.inner_text('#pasteBar'), pg.inner_text('#pasteBar'))
         if phone: check(name+' sheet closed', not ev("document.getElementById('right').classList.contains('open')"))

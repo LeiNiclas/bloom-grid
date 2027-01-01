@@ -11,7 +11,7 @@ import * as m8 from './features/editing.js';
 import * as m9 from './features/input.js';
 import * as m10 from './features/inspect.js';
 import * as m11 from './features/io.js';
-import * as m12 from './features/paths.js';
+import * as m12 from './core/ground.js';
 import * as m13 from './features/planting.js';
 import * as m14 from './features/sampler.js';
 import * as m15 from './grid/draw.js';

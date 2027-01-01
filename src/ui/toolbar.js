@@ -13,9 +13,10 @@ import { icon } from './svg.js';
 import { renderToolOptions } from './tool-options.js';
 import { ask, toast } from './dialogs.js';
 import { SPECIES } from '../data/flowers.js';
-import { eraseAt, setFlower } from '../features/editing.js';
+import { eraseAt, material, place } from '../features/editing.js';
 import { copyArea, endPaste, mirrorArea, startPaste, turned } from '../features/clipboard.js';
 import { planted } from '../features/planting.js';
+import { GROUNDS, groundCells } from '../core/ground.js';
 
 export function renderArrangements() {
   $('arrSelect').replaceChildren(...state.arrangements.map(a => el('option', { value: a.id, textContent: a.name })));
@@ -32,8 +33,8 @@ export const HINTS = {
   shape: 'Shape: drag from one corner to the other. Hold Shift for a square or circle. Right-click erases.',
   paint: 'Paint: click or drag. Shift-drag fills a rectangle. Right-click erases. Alt-click picks a flower from the grid.',
   move: 'Move: drag a flower to another cell. Drag inside a selected area to move the whole block.',
-  erase: 'Erase: click or drag to remove flowers and paths.',
-  path: 'Path: click a start cell, then an end cell. Shift on the second click continues from there, Esc cancels.',
+  erase: 'Erase: click or drag to remove flowers, path and water.',
+  ground: 'Ground: click or drag to lay path or water. Shift-drag fills a rectangle. Right-click erases.',
   area: 'Select area: drag a rectangle for the colour organiser, to move, copy or mirror a block.',
   plant: 'Plant: tap or drag over cells you have planted in the game. Right-drag unmarks.'
 };
@@ -43,13 +44,16 @@ export function setTool(tool) {
   if (ui.tool !== tool) { closeInspect(); ui.lifted = null; showCallout(null); }
   ui.pasting = false;
   ui.tool = tool;
-  ui.pathStart = null;
+  /* Shape and Fill follow what was chosen last: the flower brush or the ground. */
+  if (tool === 'paint') ui.material = 'flower';
+  if (tool === 'ground') ui.material = ui.ground;
   for (const b of $('tools').children) {
     b.classList.toggle('on', b.dataset.tool === tool);
     b.setAttribute('aria-pressed', b.dataset.tool === tool);
   }
   renderToolOptions();
   renderToolButton();
+  renderBrushChip();
   $('status').textContent = toolHint();
   renderGrid(); renderTally();
 }
@@ -65,7 +69,7 @@ export function renderAll() {
 }
 export function switchTo(id) {
   state.current = id;
-  ui.area = ui.pathStart = ui.cursor = ui.hover = ui.inspect = ui.highlight = ui.lifted = null;
+  ui.area = ui.cursor = ui.hover = ui.inspect = ui.highlight = ui.lifted = null;
   ui.pasting = false;
   save(); renderAll();
 }
@@ -127,14 +131,14 @@ export function initToolbar() {
     const w = Math.round(Number($('gridW').value)), h = Math.round(Number($('gridH').value));
     if (!(w >= 1 && h >= 1 && w <= MAX_SIDE && h <= MAX_SIDE)) return toast(`Grid size must be between 1 and ${MAX_SIDE}.`);
     const inside = k => { const [x, y] = k.split(',').map(Number); return x < w && y < h; };
-    const lost = Object.keys(arr().cells).filter(k => !inside(k)).length + arr().paths.filter(k => !inside(k)).length;
+    const lost = Object.keys(arr().cells).filter(k => !inside(k)).length + groundCells(arr()).filter(k => !inside(k)).length;
     if (lost) closeSheet();
     if (lost && !await ask(`${lost} cell(s) fall outside the new size and will be removed. Continue?`)) return renderArrangements();
-    ui.area = ui.pathStart = ui.cursor = null;
+    ui.area = ui.cursor = null;
     edit(a => {
       a.w = w; a.h = h;
       for (const k of Object.keys(a.cells)) if (!inside(k)) delete a.cells[k];
-      a.paths = a.paths.filter(inside);
+      for (const { list } of Object.values(GROUNDS)) a[list] = a[list].filter(inside);
     });
     ui.inspect = ui.highlight = ui.lifted = null;
     renderInspect();
@@ -149,13 +153,12 @@ export function initToolbar() {
   }
   $('undo').onclick = () => step('undo', 'redo');
   $('redo').onclick = () => step('redo', 'undo');
-  $('clear').onclick = () => { closeSheet(); if (edit(a => { a.cells = {}; a.paths = []; })) toast('Grid cleared.', 'Undo', () => step('undo', 'redo')); };
-  $('clearPaths').onclick = () => edit(a => { a.paths = []; });
+  $('clear').onclick = () => { closeSheet(); if (edit(a => { a.cells = {}; a.paths = []; a.water = []; })) toast('Grid cleared.', 'Undo', () => step('undo', 'redo')); };
+  $('clearGround').onclick = () => edit(a => { a[GROUNDS[ui.ground].list] = []; });
   $('zoomIn').onclick = () => zoom(ui.cell * 1.2);
   $('zoomOut').onclick = () => zoom(ui.cell / 1.2);
   $('zoomFit').onclick = () => { closeSheet(); zoomToFit(true); };
   $('showPairs').onchange = renderGrid;
-  $('pathAvoid').onchange = renderGrid;
   $('search').oninput = renderList;
   $('filterOwned').onchange = renderList;
   $('ownShown').onclick = () => setOwned(shownFlowers().map(f => f.id), true);
@@ -192,7 +195,7 @@ export function initToolbar() {
     if (phone.matches) openSheet('gradient');
     else showPanel('gradient');
   };
-  $('areaFill').onclick = () => eachInArea((a, c) => setFlower(a, c, ui.brush));
+  $('areaFill').onclick = () => eachInArea((a, c) => place(a, c, material()));
   $('areaErase').onclick = () => eachInArea(eraseAt);
   $('areaNone').onclick = () => { ui.area = null; renderGrid(); renderOrganiser(); };
   $('areaCopy').onclick = copyArea;

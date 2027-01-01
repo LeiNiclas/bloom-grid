@@ -1,7 +1,7 @@
 import { arr } from '../core/state.js';
 import { edit, step } from '../core/history.js';
 import { cellKey, renderGrid } from '../grid/renderer.js';
-import { eraseAt, setFlower } from './editing.js';
+import { eraseAt, setContent } from './editing.js';
 import { toast } from '../ui/dialogs.js';
 import { ui } from '../core/ui.js';
 import { $ } from '../core/dom.js';
@@ -9,15 +9,19 @@ import { closeInspect } from './inspect.js';
 import { closeSheet } from '../ui/layout.js';
 import { renderOrganiser } from '../ui/organiser.js';
 import { toolHint } from '../ui/toolbar.js';
+import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
 
 export function copyRect(r) {
-  const a = arr(), cells = {}, paths = [], on = new Set(a.paths);
+  const a = arr(), cells = {}, paths = [], water = [];
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
     const from = (r.x + x) + ',' + (r.y + y);
     if (a.cells[from]) cells[x + ',' + y] = a.cells[from];
-    else if (on.has(from)) paths.push(x + ',' + y);
+    else {
+      const kind = groundAt(a, from);
+      if (kind) (kind === 'water' ? water : paths).push(x + ',' + y);
+    }
   }
-  return { w: r.w, h: r.h, cells, paths };
+  return { w: r.w, h: r.h, cells, paths, water };
 }
 /* 'h' mirrors left and right, 'v' top and bottom, 'r' turns clockwise. */
 export function turned(block, how) {
@@ -29,21 +33,20 @@ export function turned(block, how) {
   return {
     w: how === 'r' ? h : w, h: how === 'r' ? w : h,
     cells: Object.fromEntries(Object.entries(block.cells).map(([key, id]) => [move(key), id])),
-    paths: block.paths.map(move)
+    paths: block.paths.map(move), water: block.water.map(move)
   };
 }
 /* The block replaces everything in its rectangle; parts outside the grid are dropped. */
 export function stampBlock(block, at) {
-  const paths = new Set(block.paths);
+  const ground = new Map(Object.entries(GROUNDS).flatMap(([kind, { list }]) => block[list].map(key => [key, kind])));
   let replaced = 0, clipped = 0;
   const changed = edit(a => {
     for (let y = 0; y < block.h; y++) for (let x = 0; x < block.w; x++) {
       const key = x + ',' + y, id = block.cells[key], c = { x: at.x + x, y: at.y + y };
-      if (c.x >= a.w || c.y >= a.h) { if (id || paths.has(key)) clipped++; continue; }
+      if (c.x >= a.w || c.y >= a.h) { if (id || ground.has(key)) clipped++; continue; }
       const before = a.cells[cellKey(c)];
       eraseAt(a, c);
-      if (id) setFlower(a, c, id);
-      else if (paths.has(key)) a.paths.push(cellKey(c));
+      if (id || ground.has(key)) setContent(a, c, id || ground.get(key));
       if (before && before !== id) replaced++;
     }
   });
@@ -53,7 +56,7 @@ export function stampBlock(block, at) {
 export function copyArea() {
   if (!ui.area) return toast('Select an area first (Area tool).');
   const block = copyRect(ui.area);
-  if (!Object.keys(block.cells).length && !block.paths.length) return toast('The selected area is empty.');
+  if (!Object.keys(block.cells).length && !groundCells(block).length) return toast('The selected area is empty.');
   ui.clip = block;
   $('pasteBtn').hidden = false;
   toast('Copied. Tap the top left cell to paste.');
@@ -64,7 +67,7 @@ export function startPaste(block = ui.clip) {
   closeInspect(); closeSheet();
   ui.stamp = block;
   ui.pasting = true;
-  ui.area = ui.lifted = ui.pathStart = ui.hover = null;
+  ui.area = ui.lifted = ui.hover = null;
   renderGrid(); renderOrganiser();
   $('status').textContent = 'Paste: click the top left cell. Right-click or Esc ends.';
 }

@@ -8,25 +8,39 @@ import { begin, cancelEdit, commit, edit } from '../core/history.js';
 import { toast } from '../ui/dialogs.js';
 import { renderOrganiser } from '../ui/organiser.js';
 import { openSheet } from '../ui/layout.js';
+import { GROUNDS } from '../core/ground.js';
 
-export function setFlower(a, c, id) {
+const drop = (list, key) => { const i = list.indexOf(key); if (i >= 0) list.splice(i, 1); };
+/* Put a flower (by id), 'path' or 'water' into a cell, replacing whatever is there. */
+export function setContent(a, c, what) {
   const key = cellKey(c);
-  a.cells[key] = id;
-  const i = a.paths.indexOf(key);
-  if (i >= 0) a.paths.splice(i, 1);
+  for (const [kind, { list }] of Object.entries(GROUNDS)) if (kind !== what) drop(a[list], key);
+  if (!Object.hasOwn(GROUNDS, what)) return void (a.cells[key] = what);
+  delete a.cells[key];
+  if (!a[GROUNDS[what].list].includes(key)) a[GROUNDS[what].list].push(key);
+}
+/* Unless overwriting is on, path and water leave flowers alone. */
+export const keepsFlower = (a, c, what) => !ui.overwrite && Object.hasOwn(GROUNDS, what) && Boolean(a.cells[cellKey(c)]);
+/* Like setContent, for the tools that lay things. Moving and pasting replace whole blocks instead. */
+export function place(a, c, what) {
+  if (!keepsFlower(a, c, what)) setContent(a, c, what);
 }
 export function eraseAt(a, c) {
   const key = cellKey(c);
   delete a.cells[key];
-  const i = a.paths.indexOf(key);
-  if (i >= 0) a.paths.splice(i, 1);
+  for (const { list } of Object.values(GROUNDS)) drop(a[list], key);
 }
-/* One touch of the brush or eraser, as large as chosen for that tool. */
+/* What Shape and Fill place: the last choice of flower or ground. */
+export const material = () => ui.material === 'flower' ? ui.brush : ui.material;
+/* Drags that change cells as they go. */
+export const isStroke = kind => kind === 'paint' || kind === 'erase' || kind === 'ground';
+/* One touch of the brush, ground tool or eraser, as large as chosen for that tool. */
 export function dab(c, tool, a = arr()) {
   for (const p of footprint(c, ui.size[tool], a)) {
-    if (tool !== 'paint') { eraseAt(a, p); continue; }
-    if (a.cells[cellKey(p)] !== ui.brush) bloom(cellKey(p));
-    setFlower(a, p, ui.brush);
+    if (tool === 'erase') { eraseAt(a, p); continue; }
+    const what = tool === 'ground' ? ui.ground : ui.brush;
+    if (tool === 'paint' && a.cells[cellKey(p)] !== what) bloom(cellKey(p));
+    place(a, p, what);
   }
 }
 /* The box a shape drag spans and the cells it fills. */
@@ -69,14 +83,14 @@ export function beginStroke(c, { erase = false, rect = false } = {}) {
     ui.drag = { kind: 'plant', last: c, before: { ...a.planted }, value: erase ? false : !isPlanted(a, cellKey(c)) };
     markPlanted(c, ui.drag.value);
   } else if (tool === 'area') { ui.area = rectOf(c, c); ui.drag = { kind: 'area', from: c }; }
-  else if (tool === 'paint' && rect) { ui.area = rectOf(c, c); ui.drag = { kind: 'rect', from: c }; }
+  else if ((tool === 'paint' || tool === 'ground') && rect) { ui.area = rectOf(c, c); ui.drag = { kind: 'rect', from: c }; }
   else if (tool === 'move') {
     const { block, items } = itemsFor(c);
     if (items.length) {
       select(a.cells[cellKey(c)] || items[0][1]);
       ui.drag = { kind: 'move', from: c, items, block };
     }
-  } else if (tool === 'paint' || tool === 'erase') {
+  } else if (isStroke(tool)) {
     begin();
     ui.drag = { kind: tool, last: c };
     dab(c, tool);
@@ -92,7 +106,7 @@ export function extendStroke(c) {
     d.last = c;
   }
   if (d.kind === 'shape') d.to = c;
-  if (d.kind === 'paint' || d.kind === 'erase') {
+  if (isStroke(d.kind)) {
     for (const p of line(d.last, c)) dab(p, d.kind);
     d.last = c;
   }
@@ -102,7 +116,7 @@ export function abortStroke() {
   const d = ui.drag;
   ui.drag = null;
   if (!d) return;
-  if (d.kind === 'paint' || d.kind === 'erase') {
+  if (isStroke(d.kind)) {
     cancelEdit();
   }
   if (d.kind === 'area' || d.kind === 'rect') ui.area = null;
@@ -118,7 +132,7 @@ export function moveItems(items, block, dx, dy) {
     /* A single flower dropped on another one swaps places with it. */
     const swapped = !block && a.cells[cellKey(targets[0])];
     for (const [k] of items) delete a.cells[k];
-    for (const t of targets) setFlower(a, t, t.id);
+    for (const t of targets) setContent(a, t, t.id);
     if (swapped) a.cells[targets[0].from] = swapped;
   });
   if (block && ui.area) ui.area = { ...ui.area, x: ui.area.x + dx, y: ui.area.y + dy };
@@ -126,18 +140,18 @@ export function moveItems(items, block, dx, dy) {
 export function endDrag(cancelled) {
   const d = ui.drag;
   if (!d) return;
-  if (cancelled && (d.kind === 'paint' || d.kind === 'erase' || d.kind === 'plant')) { abortStroke(); return renderGrid(); }
+  if (cancelled && (isStroke(d.kind) || d.kind === 'plant')) { abortStroke(); return renderGrid(); }
   ui.drag = null;
-  if (d.kind === 'paint' || d.kind === 'erase') return void commit();
+  if (isStroke(d.kind)) return void commit();
   if (d.kind === 'plant') return planted();
   if (d.kind === 'shape' && !cancelled) {
     const cells = shapeAt(d).cells;
-    edit(a => cells.forEach(c => setFlower(a, c, ui.brush)));
+    edit(a => cells.forEach(c => place(a, c, material())));
   }
   if (d.kind === 'rect') {
     const r = ui.area;
     ui.area = null;
-    if (!cancelled) edit(a => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) setFlower(a, { x, y }, ui.brush); });
+    if (!cancelled) edit(a => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) place(a, { x, y }, material()); });
   }
   if (d.kind === 'move' && !cancelled && ui.hover) moveItems(d.items, d.block, ui.hover.x - d.from.x, ui.hover.y - d.from.y);
   renderOrganiser(); renderGrid();

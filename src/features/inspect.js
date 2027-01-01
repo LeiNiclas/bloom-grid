@@ -8,9 +8,10 @@ import { recipeNodes } from '../ui/recipe.js';
 import { BY_ID } from '../data/flowers.js';
 import { icon } from '../ui/svg.js';
 import { edit } from '../core/history.js';
-import { eraseAt, setFlower } from './editing.js';
+import { eraseAt, setContent } from './editing.js';
 import { breedingPairs, childrenOf } from '../grid/draw.js';
 import { isPlanted } from './planting.js';
+import { GROUNDS, groundAt } from '../core/ground.js';
 
 export function inspect(c) {
   const id = c && arr().cells[cellKey(c)];
@@ -36,10 +37,10 @@ export function renderInspect() {
   const where = `Column ${c.x + 1}, row ${c.y + 1}`;
   const nodes = [];
   if (!f) {
-    nodes.push(el('div', { className: 'row' }, el('b', { className: 'wide', textContent: a.paths.includes(key) ? 'Path' : 'Empty cell' }), close),
+    nodes.push(el('div', { className: 'row' }, el('b', { className: 'wide', textContent: GROUNDS[groundAt(a, key)]?.label || 'Empty cell' }), close),
       el('p', { className: 'hint', textContent: where }));
     const place = el('button', { textContent: 'Place ' + BY_ID.get(ui.brush).name });
-    place.onclick = () => { edit(b => setFlower(b, c, ui.brush)); inspect(c); };
+    place.onclick = () => { edit(b => setContent(b, c, ui.brush)); inspect(c); };
     nodes.push(el('div', { className: 'row' }, place));
   } else {
     const has = owned.has(id);
@@ -74,7 +75,7 @@ export function describeCell(c) {
   const a = arr(), id = a.cells[cellKey(c)];
   let text = `Column ${c.x + 1}, row ${c.y + 1}`;
   if (id) text += `: ${BY_ID.get(id).name} (${owned.has(id) ? 'owned' : 'not owned'})`;
-  else if (a.paths.includes(cellKey(c))) text += ': path';
+  else if (groundAt(a, cellKey(c))) text += ': ' + groundAt(a, cellKey(c));
   if (ui.tool === 'plant' && isPlanted(a, cellKey(c))) text += ' - planted';
   if (id && $('showPairs').checked) {
     const kids = new Set();

@@ -12,6 +12,7 @@ import { closeSheet } from './layout.js';
 import { renderAll, setTool } from './toolbar.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
+import { GROUNDS } from '../core/ground.js';
 
 export const glyphCache = new Map();
 export function glyphURL(f) {
@@ -101,6 +102,14 @@ export function pickFlower(id) {
 }
 export function renderBrushChip() {
   const f = BY_ID.get(ui.brush), chip = $('brushChip');
+  /* The chip shows what a Shape or Fill would place. */
+  const ground = GROUNDS[ui.material];
+  chip.querySelector('img').hidden = Boolean(ground);
+  if (ground) {
+    chip.querySelector('.gem').className = 'gem ground-swatch ' + ui.material;
+    chip.title = chip.querySelector('.label').textContent = ground.label;
+    return;
+  }
   chip.querySelector('img').src = glyphURL(f);
   chip.querySelector('.gem').className = 'gem q' + f.rarity;
   chip.title = `${f.name} - ${RARITIES[f.rarity]}`;

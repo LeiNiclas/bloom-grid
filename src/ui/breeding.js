@@ -18,7 +18,7 @@ const matches = ([a, b, child]) => filter === 'all' || (!isOwned(child) && (filt
 
 /* Put both parents next to each other with the same placing mode that paste uses. */
 function placePair(a, b) {
-  startPaste({ w: 2, h: 1, cells: { '0,0': a, '1,0': b }, paths: [], label: `Place ${color(a)} + ${color(b)}` });
+  startPaste({ w: 2, h: 1, cells: { '0,0': a, '1,0': b }, paths: [], water: [], label: `Place ${color(a)} + ${color(b)}` });
 }
 
 function flower(id) {

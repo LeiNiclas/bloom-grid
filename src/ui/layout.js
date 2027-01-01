@@ -77,10 +77,10 @@ export function initLayout() {
       return;
     }
     if (e.altKey) return;
-    const tools = { i: 'inspect', b: 'paint', v: 'move', e: 'erase', p: 'path', m: 'area', g: 'plant', s: 'shape' };
+    const tools = { i: 'inspect', b: 'paint', v: 'move', e: 'erase', p: 'ground', m: 'area', g: 'plant', s: 'shape' };
     if (tools[key]) setTool(tools[key]);
     else if (key === '[') toggleSide('left');
     else if (key === ']') toggleSide('right');
-    else if (e.key === 'Escape') { ui.area = ui.pathStart = ui.lifted = null; endPaste(); closeInspect(); closeSheet(); closeDropdowns(); closeTools(); renderGrid(); renderOrganiser(); }
+    else if (e.key === 'Escape') { ui.area = ui.lifted = null; endPaste(); closeInspect(); closeSheet(); closeDropdowns(); closeTools(); renderGrid(); renderOrganiser(); }
   });
 }

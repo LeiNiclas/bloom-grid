@@ -1,7 +1,7 @@
 # Bloom Grid
 
 An unofficial flower layout planner for the game Petit Planet. Plan garden beds on a grid of up to
-64 x 64 cells, build colour gradients, draw paths and tick off what you have already planted.
+64 x 64 cells, build colour gradients, lay paths and water and tick off what you have already planted.
 
 Everything runs in your browser. There is no server, no account and no tracking; layouts are saved
 in the browser's local storage and can be exported as JSON or PNG.
@@ -13,7 +13,8 @@ in the browser's local storage and can be exported as JSON or PNG.
 - Breeding tab: every cross, what you can breed now, the path to rare colours, place a pair on the grid
 - Paint, move, erase, inspect, area selection, copy, mirror and rotate
 - Gradient tool: rainbow sorting and blending between flowers in the OKLab colour space
-- Path routing, planting mode, multiple arrangements, undo and redo
+- Path and water, placed like flowers with brush, shapes and area fill
+- Planting mode, multiple arrangements, undo and redo
 - Rarity (Common, Uncommon, Rare, Stellar) shown as icon frame and name
 - Brush sizes 1x1 to 3x3 and a shape tool (rectangle, ellipse, triangle; filled or outline)
 - Full breeding chain for every flower, and a "still to plant" list in planting mode
@@ -42,7 +43,7 @@ npm run build      # dist/ for hosting, dist-single/index.html as one standalone
 | `src/core` | state, persistence, undo history |
 | `src/colour` | colour maths and gradient algorithms (no DOM access) |
 | `src/grid` | cell drawing and the tiled grid renderer |
-| `src/features` | tools: input, editing, paths, clipboard, planting, import and export |
+| `src/features` | tools: input, editing, clipboard, planting, import and export |
 | `src/ui` | toolbar, sidebars, flower atlas, gradient panel, dialogs |
 | `src/data` | flower data |
 

@@ -11,12 +11,12 @@ import { arr, owned, state } from '../core/state.js';
 import { ui } from '../core/ui.js';
 import { BY_ID, RARITIES } from '../data/flowers.js';
 import { footprint } from '../core/shapes.js';
-import { shapeAt } from '../features/editing.js';
+import { isStroke, keepsFlower, material, shapeAt } from '../features/editing.js';
 import { colorOf } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
-import { breedingPairs, drawFlowerCell, drawPathCell } from './draw.js';
+import { breedingPairs, drawFlowerCell, drawGroundCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
-import { findPath } from '../features/paths.js';
+import { GROUNDS, groundAt } from '../core/ground.js';
 
 export const AXIS = 18;
 const TILE = 8;
@@ -64,22 +64,18 @@ function grown(key) {
 function buildScene() {
   const a = arr(), s = ui.cell, dpr = Math.min(window.devicePixelRatio || 1, 3);
   const size = SPRITE_SIZES.find(n => n >= s * dpr * .95) || SPRITE_SIZES[SPRITE_SIZES.length - 1];
-  const paths = new Set(a.paths);
+  const grounds = Object.entries(GROUNDS).map(([kind, { list }]) => [kind, new Set(a[list])]);
   const scene = {
-    a, s, dpr, size, paths, highlight: ui.highlight, planting: ui.tool === 'plant',
+    a, s, dpr, size, grounds, highlight: ui.highlight, planting: ui.tool === 'plant',
     /* Anything that changes how a flower looks without changing the cells. */
     skin: [...owned].join() + JSON.stringify(state.colors) + theme.key,
-    outlines: [], route: [], ghost: new Map()
+    outlines: [], ghost: new Map()
   };
   const outline = (r, color, dash) => scene.outlines.push({ x: r.x, y: r.y, w: r.w, h: r.h, color, dash });
   const single = (c, color, dash) => outline({ x: c.x, y: c.y, w: 1, h: 1 }, color, dash);
 
   if ($('showPairs').checked) for (const p of breedingPairs(a)) outline(rectOf(p, { x: p.nx, y: p.ny }), theme.pair);
   if (ui.area) outline(ui.area, theme.accent, [6, 4]);
-  if (ui.tool === 'path' && ui.pathStart) {
-    single(ui.pathStart, theme.accent);
-    if (ui.hover) scene.route = findPath(a, ui.pathStart, ui.hover) || [];
-  }
   const drag = ui.drag;
   if (drag && drag.kind === 'move' && ui.hover) {
     const dx = ui.hover.x - drag.from.x, dy = ui.hover.y - drag.from.y;
@@ -94,9 +90,9 @@ function buildScene() {
   }
   if (ui.pasting && ui.hover) {
     const at = ui.hover, block = ui.stamp;
-    for (const key of block.paths) {
+    for (const [kind, { list }] of Object.entries(GROUNDS)) for (const key of block[list]) {
       const [x, y] = key.split(',').map(Number);
-      scene.ghost.set((at.x + x) + ',' + (at.y + y), { id: 'path', alpha: .75 });
+      scene.ghost.set((at.x + x) + ',' + (at.y + y), { id: kind, alpha: .75 });
     }
     for (const [key, id] of Object.entries(block.cells)) {
       const [x, y] = key.split(',').map(Number);
@@ -106,14 +102,14 @@ function buildScene() {
   }
   if (ui.inspect) single(ui.inspect, theme.select);
   /* The brush outline shows what a click will cover. */
-  const brush = drag && (drag.kind === 'paint' || drag.kind === 'erase') ? drag.kind : ui.tool;
+  const brush = drag && isStroke(drag.kind) ? drag.kind : ui.tool;
   if (ui.hover && !ui.pasting) {
     const cells = ui.size[brush] > 1 ? footprint(ui.hover, ui.size[brush], a) : [ui.hover];
     outline(rectOf(cells[0], cells[cells.length - 1]), theme.text);
   }
   if (drag && drag.kind === 'shape') {
     const { r, cells } = shapeAt(drag);
-    for (const c of cells) scene.ghost.set(c.x + ',' + c.y, { id: ui.brush, alpha: .75 });
+    for (const c of cells) if (!keepsFlower(a, c, material())) scene.ghost.set(c.x + ',' + c.y, { id: material(), alpha: .75 });
     outline(r, theme.select, [4, 3]);
   }
   if (ui.cursor && ui.keys && document.activeElement === board) single(ui.cursor, theme.select, [3, 2]);
@@ -125,27 +121,31 @@ const tiles = new Map();
 
 const outlinesIn = (scene, x0, y0, x1, y1) => scene.outlines.filter(r => r.x < x1 && r.y < y1 && r.x + r.w > x0 && r.y + r.h > y0);
 
+/* Which of the eight neighbours match: ground shapes depend on them. */
+const around = (has, x, y) => [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
+  .map(([dx, dy]) => +has((x + dx) + ',' + (y + dy))).join('');
+
 /* A short description of everything a tile shows. Unchanged description, unchanged picture. */
 function signature(scene, x0, y0, x1, y1) {
-  const { a, paths, ghost, planting } = scene;
+  const { a, grounds, ghost, planting } = scene;
   let text = `${scene.s}|${scene.dpr}|${scene.highlight}|${planting}|${scene.skin}|${x1},${y1}|`;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const key = x + ',' + y;
     text += a.cells[key] || '';
     if (blooms.has(key)) text += 'b' + grown(key).toFixed(2);
-    if (paths.has(key)) text += `p${+paths.has((x - 1) + ',' + y)}${+paths.has((x + 1) + ',' + y)}${+paths.has(x + ',' + (y - 1))}${+paths.has(x + ',' + (y + 1))}`;
+    for (const [kind, set] of grounds) if (set.has(key)) text += kind + around(k => set.has(k), x, y);
     if (planting && a.planted[key]) text += a.planted[key] === contentAt(a, key) ? '*' : '';
     const g = ghost.size && ghost.get(key);
     if (g) text += '~' + g.id + g.alpha;
+    if (g && Object.hasOwn(GROUNDS, g.id)) text += around(k => ghost.get(k)?.id === g.id, x, y);
     text += ';';
   }
   for (const r of outlinesIn(scene, x0, y0, x1, y1)) text += `[${r.x},${r.y},${r.w},${r.h},${r.color},${r.dash}]`;
-  for (const c of scene.route) if (c.x >= x0 && c.y >= y0 && c.x < x1 && c.y < y1) text += `(${c.x},${c.y})`;
   return text;
 }
 
 function drawTile(tile, scene, x0, y0, x1, y1) {
-  const { a, s, paths, planting, ghost } = scene, g = tile.ctx;
+  const { a, s, grounds, planting, ghost } = scene, g = tile.ctx;
   const width = (x1 - x0) * s + 1, height = (y1 - y0) * s + 1;
   const pw = Math.round(width * scene.dpr), ph = Math.round(height * scene.dpr);
   if (tile.el.width !== pw || tile.el.height !== ph) {
@@ -162,7 +162,7 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
 
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const key = x + ',' + y, id = a.cells[key];
-    if (paths.has(key)) drawPathCell(g, paths, x, y, x * s, y * s, s);
+    for (const [kind, set] of grounds) if (set.has(key)) drawGroundCell(g, kind, set, x, y, x * s, y * s, s);
     if (id) {
       g.globalAlpha = scene.highlight && id !== scene.highlight ? .18 : 1;
       const size = s * grown(key), pad = (s - size) / 2;
@@ -173,20 +173,16 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
     if (planting && a.planted[key] && a.planted[key] === contentAt(a, key)) drawTick(g, x * s, y * s, s);
   }
 
+  const ghosted = new Map(Object.keys(GROUNDS).map(kind => [kind, new Set([...ghost].filter(([, item]) => item.id === kind).map(([key]) => key))]));
   if (ghost.size) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const item = ghost.get(x + ',' + y);
     if (!item) continue;
     g.globalAlpha = item.alpha;
-    if (item.id === 'path') { g.fillStyle = theme.path; g.fillRect(x * s + s * .2, y * s + s * .2, s * .6, s * .6); }
+    if (ghosted.has(item.id)) drawGroundCell(g, item.id, ghosted.get(item.id), x, y, x * s, y * s, s);
     else g.drawImage(sprite(item.id, scene.size), x * s, y * s, s, s);
     g.globalAlpha = 1;
   }
 
-  if (scene.route.length) {
-    g.fillStyle = theme.accent; g.globalAlpha = .55;
-    for (const c of scene.route) g.fillRect(c.x * s + s * .25, c.y * s + s * .25, s * .5, s * .5);
-    g.globalAlpha = 1;
-  }
   for (const r of outlinesIn(scene, x0, y0, x1, y1)) {
     g.strokeStyle = r.color; g.lineWidth = 2;
     g.setLineDash(r.dash || []);
@@ -302,7 +298,7 @@ export function initRenderer() {
 }
 
 export function renderAreaBar() {
-  const r = ui.area, show = Boolean(r) && !ui.drag && !ui.inspect && !ui.pasting && ui.tool !== 'plant' && ui.tool !== 'path';
+  const r = ui.area, show = Boolean(r) && !ui.drag && !ui.inspect && !ui.pasting && ui.tool !== 'plant' && ui.tool !== 'ground';
   $('areaBar').hidden = !show;
   if (show) $('areaBar').firstElementChild.textContent = `${r.w}x${r.h}`;
 }
@@ -313,7 +309,7 @@ export function showCallout(c, x, y) {
   const a = arr(), id = a.cells[cellKey(c)], chip = box.firstElementChild;
   chip.hidden = !id;
   if (id) chip.style.backgroundColor = colorOf(BY_ID.get(id));
-  const what = id ? BY_ID.get(id).name + (owned.has(id) ? '' : ' (unowned)') : a.paths.includes(cellKey(c)) ? 'Path' : 'Empty';
+  const what = id ? BY_ID.get(id).name + (owned.has(id) ? '' : ' (unowned)') : GROUNDS[groundAt(a, cellKey(c))]?.label || 'Empty';
   const done = ui.tool === 'plant' && a.planted[cellKey(c)] && a.planted[cellKey(c)] === contentAt(a, cellKey(c));
   box.lastElementChild.textContent = `${what}  ${c.x + 1},${c.y + 1}${done ? '  planted' : ''}`;
   if (id) box.lastElementChild.textContent += `  ${RARITIES[BY_ID.get(id).rarity]}`;

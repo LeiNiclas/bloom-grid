@@ -9,7 +9,7 @@ export const hist = () => {
   if (!undoStacks.has(state.current)) undoStacks.set(state.current, { undo: [], redo: [] });
   return undoStacks.get(state.current);
 };
-export const snapshot = a => JSON.stringify({ w: a.w, h: a.h, cells: a.cells, paths: a.paths });
+export const snapshot = a => JSON.stringify({ w: a.w, h: a.h, cells: a.cells, paths: a.paths, water: a.water });
 export let pending = null;
 export function begin() { pending = snapshot(arr()); }
 export function commit() {
@@ -36,6 +36,6 @@ export function step(from, to) {
   if (!h[from].length) return;
   h[to].push(snapshot(arr()));
   Object.assign(arr(), JSON.parse(h[from].pop()));
-  ui.area = null; ui.pathStart = null;
+  ui.area = null;
   save(); renderAll();
 }

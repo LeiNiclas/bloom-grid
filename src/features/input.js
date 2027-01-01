@@ -1,9 +1,8 @@
 import { AXIS, board, cellKey, renderGrid, scheduleRender, showCallout } from '../grid/renderer.js';
-import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, extendStroke, setFlower, tapMove } from './editing.js';
+import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, isStroke, extendStroke, setContent, tapMove } from './editing.js';
 import { ui } from '../core/ui.js';
 import { $ } from '../core/dom.js';
 import { endPaste, stampBlock } from './clipboard.js';
-import { pathClick } from './paths.js';
 import { closeInspect, describeCell, inspect } from './inspect.js';
 import { arr } from '../core/state.js';
 import { pickFlower } from '../ui/collection.js';
@@ -69,7 +68,6 @@ export function release(e, cancelled) {
     return renderGrid();
   }
   if (cancelled) { endDrag(true); }
-  else if (ui.tool === 'path') { if (c) pathClick(c, false); }
   else if (ui.tool !== 'inspect') {
     if (!t.started) {
       closeInspect();
@@ -120,7 +118,7 @@ export function initInput() {
           if (navigator.vibrate) navigator.vibrate(15);
           inspect(touch.cell);
         }, 450);
-        if (['paint', 'erase', 'plant', 'shape'].includes(ui.tool)) showCallout(c, e.clientX, e.clientY);
+        if (['paint', 'erase', 'ground', 'plant', 'shape'].includes(ui.tool)) showCallout(c, e.clientX, e.clientY);
       }
       return renderGrid();
     }
@@ -128,7 +126,6 @@ export function initInput() {
     const a = arr();
     if (e.altKey && a.cells[cellKey(c)]) return pickFlower(a.cells[cellKey(c)]);
     if (e.button !== 2 && ui.tool === 'inspect') return inspect(c);
-    if (e.button !== 2 && ui.tool === 'path') return pathClick(c, e.shiftKey);
     closeInspect();
     try { board.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events */ }
     beginStroke(c, { erase: e.button === 2, rect: e.shiftKey });
@@ -155,7 +152,7 @@ export function initInput() {
       if (!touch.started && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 9) {
         touch.started = true;
         clearTimeout(touch.timer);
-        if (ui.tool !== 'inspect' && ui.tool !== 'path') { closeInspect(); ui.lifted = null; beginStroke(touch.cell); }
+        if (ui.tool !== 'inspect') { closeInspect(); ui.lifted = null; beginStroke(touch.cell); }
       }
       if (touch.started || ui.tool === 'inspect') {
         extendStroke(c);
@@ -186,15 +183,14 @@ export function initInput() {
     const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (moves[e.key]) {
       ui.cursor = { x: Math.min(a.w - 1, Math.max(0, c.x + moves[e.key][0])), y: Math.min(a.h - 1, Math.max(0, c.y + moves[e.key][1])) };
-      ui.hover = ui.tool === 'path' || ui.pasting ? ui.cursor : null;
+      ui.hover = ui.pasting ? ui.cursor : null;
       $('status').textContent = describeCell(ui.cursor);
     } else if (e.key === 'Enter' || e.key === ' ') {
       ui.cursor = c;
       if (ui.pasting) stampBlock(ui.stamp, c);
       else if (ui.tool === 'plant') { markPlanted(c, !isPlanted(arr(), cellKey(c))); planted(); }
       else if (ui.tool === 'inspect') inspect(c);
-      else if (ui.tool === 'paint' || ui.tool === 'erase') edit(b => dab(c, ui.tool, b));
-      else if (ui.tool === 'path') pathClick(c, e.shiftKey);
+      else if (isStroke(ui.tool)) edit(b => dab(c, ui.tool, b));
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.tool !== 'plant') {
       edit(b => {
         if (!ui.area) return eraseAt(b, c);
@@ -209,6 +205,6 @@ export function initInput() {
   board.addEventListener('drop', e => {
     e.preventDefault();
     const id = e.dataTransfer.getData('text/plain'), c = cellAt(e);
-    if (c && BY_ID.has(id)) edit(a => setFlower(a, c, id));
+    if (c && BY_ID.has(id)) edit(a => setContent(a, c, id));
   });
 }

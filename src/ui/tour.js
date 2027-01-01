@@ -26,7 +26,7 @@ export const TOUR_STEPS = [
   },
   {
     title: 'Tools', at: ['#tools', '#toolBtn'],
-    text: ['Paint, move, erase, draw shapes and paths, select areas and track planting. Hover a tool to see what it does.',
+    text: ['Paint, move, erase, draw shapes, lay paths and water, select areas and track planting. Hover a tool to see what it does.',
       'Choose a tool here. Long-press a flower on the grid to see details, and use two fingers to move and zoom.']
   },
   {

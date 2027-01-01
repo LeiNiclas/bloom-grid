@@ -136,6 +136,11 @@
           <button id="plantReset">Reset marks</button>
         </div>
         <div id="toolOptions" class="pill" hidden>
+          <div class="options" id="groundPanel" hidden>
+            <span class="seg"><button data-ground="path">Path</button><button data-ground="water">Water</button></span>
+            <label class="check"><input type="checkbox" id="groundOverwrite"> Overwrite flowers</label>
+            <button id="clearGround" class="danger">Remove all paths</button>
+          </div>
           <div class="options" id="sizeOptions" aria-label="Brush size">
             <span class="seg"><button data-size="1">1x1</button><button data-size="2">2x2</button><button data-size="3">3x3</button></span>
           </div>
@@ -150,10 +155,6 @@
             </select>
             <label class="check" title="Same width and height"><input type="checkbox" id="shapeSquare"> 1:1</label>
           </div>
-          <div class="options" id="pathPanel" hidden>
-            <label class="check"><input type="checkbox" id="pathAvoid" checked> Route around flowers</label>
-            <button id="clearPaths" class="danger">Remove all paths</button>
-          </div>
         </div>
       </div>
     </div>
@@ -166,7 +167,7 @@
           <button data-tool="move" data-icon="move" data-key="V">Move</button>
           <button data-tool="erase" data-icon="erase" data-key="E">Erase</button>
           <button data-tool="shape" data-icon="shape" data-key="S">Shape</button>
-          <button data-tool="path" data-icon="path" data-key="P">Path</button>
+          <button data-tool="ground" data-icon="ground" data-key="P">Ground</button>
           <button data-tool="area" data-icon="area" data-key="M">Area</button>
           <button data-tool="plant" data-icon="plant" data-key="G">Plant</button>
         </div>

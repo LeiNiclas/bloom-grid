@@ -17,7 +17,7 @@ with sync_playwright() as p:
         shown=e("[...document.querySelectorAll('header button, header select, #toolbar button')].filter(x=>x.checkVisibility()).length")
         check(tag+' few controls', shown<=8, shown)
         check(tag+' tools folded', not m.locator('#tools').is_visible() and no_over())
-        for tool in ['inspect','move','erase','shape','path','area','plant','paint']:
+        for tool in ['inspect','move','erase','shape','ground','area','plant','paint']:
             m.tap('#toolBtn'); ok=inside('#tools'); m.tap(f'button[data-tool={tool}]')
             if not (ok and e('ui.tool')==tool and not m.locator('#tools').is_visible()): check(tag+' pick '+tool, False, (ok, e('ui.tool')))
         check(tag+' every tool reachable', True)

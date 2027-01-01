@@ -129,14 +129,15 @@ with sync_playwright() as p:
     check("tap, tap moves", cells().get("6,1") == "teal-lily" and "1,1" not in cells(), cells())
     swipe((6, 1), (2, 1)); check("drag moves", cells().get("2,1") == "teal-lily" and "6,1" not in cells(), cells())
 
-    # path by two taps
-    m.tap('[data-tool="path"]'); tap(0, 7); tap(6, 7)
-    check("path by taps", len(ev("arr().paths")) == 7, ev("arr().paths"))
+    # path by dragging
+    m.tap('[data-tool="ground"]'); swipe((0, 7), (6, 7))
+    check("path by drag", len(ev("arr().paths")) == 7, ev("arr().paths"))
 
     # area bar and gradient flow
     m.tap('[data-tool="area"]'); swipe((0, 8), (7, 9))
     check("area bar appears", m.locator("#areaBar").is_visible())
     m.screenshot(path="m_area.png")
+    check("fill follows the ground tool", ev("material()") == "path"); ev("ui.material = 'flower'")
     m.tap("#areaFill"); check("fill area", sum(1 for k in cells() if int(k.split(",")[1]) >= 8) == 16, cells())
     m.tap("#areaErase"); check("erase area", not any(int(k.split(",")[1]) >= 8 for k in cells()))
     m.tap("#areaGradient"); check("gradient sheet opens", m.locator("#gradientPanel").is_visible())

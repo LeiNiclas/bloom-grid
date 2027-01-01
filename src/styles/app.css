@@ -4,7 +4,7 @@
   --text: #e6e8ea; --muted: #8d959d; --accent: #8fd18a; --warn: #e8b45a; --danger: #e47c7c;
   --float-shadow: 0 10px 30px rgba(0,0,0,.5);
   /* The dark theme; ui/appearance.js overwrites these with the chosen one. */
-  --hover: #2c3237; --border: #3a4148; --ring: #4a525a; --on-accent: #0d1a0c; --select: #6cc4ff; --path: #8b7d63;
+  --hover: #2c3237; --border: #3a4148; --ring: #4a525a; --on-accent: #0d1a0c; --select: #6cc4ff; --path: #8b7d63; --water: #3d7ea6;
   color-scheme: dark;
   scrollbar-color: var(--ring) transparent;
 }
@@ -97,7 +97,7 @@ aside { background: var(--panel); overflow: auto; min-height: 0; }
 .options select { min-height: 30px; padding: 3px 6px; }
 .seg { display: inline-flex; gap: 2px; }
 .seg button { min-width: 36px; min-height: 30px; padding: 3px 8px; }
-#pathPanel button { font-size: 12px; }
+#groundPanel > button { font-size: 12px; }
 #shapeOptions label.check:has(#shapeSquare) { position: relative; justify-content: center; min-width: 36px; min-height: 30px; border-radius: 8px; }
 #shapeSquare { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #shapeOptions label.check:has(#shapeSquare:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -265,7 +265,9 @@ tr.missing td:nth-child(2) { color: var(--warn); }
 .left-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 3px 7px; border: 1px solid transparent; border-radius: 8px; background: none; text-align: left; font-size: 12px; }
 .left-row.on-grid { border-color: var(--select); }
 .left-row b { font-variant-numeric: tabular-nums; }
-.path-swatch { width: 24px; height: 24px; border-radius: 6px; background: var(--path); }
+.ground-swatch { width: 24px; height: 24px; border-radius: 6px; background: var(--path); }
+.ground-swatch.water { background: var(--water); }
+#brushChip .gem.ground-swatch { border: 0; }
 
 /* Overlays */
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 16px; max-width: min(900px, 94vw); max-height: 92vh; }

@@ -7,7 +7,7 @@ const ICONS = {
   move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
   erase: '<path d="M4 15 13.5 5.5 19 11l-9 9H8zM9 10l5.5 5.5M10 20h10"/>',
   shape: '<rect x="3.5" y="3.5" width="11" height="11" rx="1.5"/><circle cx="15" cy="15" r="5.5"/>',
-  path: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H17"/>',
+  ground: '<rect x="3.5" y="5" width="7" height="6" rx="2"/><rect x="13.5" y="5" width="7" height="6" rx="2"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
   area: '<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3.4 2.9"/>',
   plant: '<path d="M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/>',
   undo: '<path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
