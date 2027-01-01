@@ -6,41 +6,38 @@ import { $ } from '../core/dom.js';
 import { phone } from '../core/ui.js';
 import { closeSheet } from './layout.js';
 import { closeDropdowns, closeTools, prefs, savePrefs } from './shell.js';
+import { t } from '../core/i18n.js';
 
 /* `at`: the first of these that is on screen gets highlighted. `text`: one string, or [desktop, phone]. */
 export const TOUR_STEPS = [
   {
     /* Nothing to point at yet: the card stands in the middle. */
-    title: 'Welcome to your blooming garden!', at: [],
-    text: 'Track your flowers, look up breeding pairs and plan your garden with the Bloom Grid tool.'
+    title: t('tour.welcomeTitle'), at: [],
+    text: t('tour.welcome')
   },
   {
-    title: 'Pick a flower', at: ['#list', '#brushChip'],
-    text: ['Click a flower in the atlas, then click or drag on the grid to plant it.',
-      'Tap here to open the flower list. Pick one, then tap the grid to plant it.']
+    title: t('tour.pickTitle'), at: ['#list', '#brushChip'],
+    text: [t('tour.pick'), t('tour.pickPhone')]
   },
   {
-    title: 'Mark what you own', at: ['#list .own', '#brushChip'],
-    text: ['Use the round button next to a flower once you own it. Breeding and gradients use this.',
-      'In the flower list, the round button next to a flower marks it as owned. Breeding and gradients use this.']
+    title: t('tour.ownTitle'), at: ['#list .own', '#brushChip'],
+    text: [t('tour.own'), t('tour.ownPhone')]
   },
   {
-    title: 'Tools', at: ['#tools', '#toolBtn'],
-    text: ['Paint, move, erase, draw shapes, fill areas, lay paths and water, select areas and track planting. Hover a tool to see what it does.',
-      'Choose a tool here. Long-press a flower on the grid to see details, and use two fingers to move and zoom.']
+    title: t('tour.toolsTitle'), at: ['#tools', '#toolBtn'],
+    text: [t('tour.tools'), t('tour.toolsPhone')]
   },
   {
-    title: 'Undo and zoom', at: ['#undo'],
-    text: ['Undo and redo sit in the toolbar. Zoom and "Fit grid" are in the top bar.',
-      'Undo any change here. Pinch with two fingers to zoom.']
+    title: t('tour.undoTitle'), at: ['#undo'],
+    text: [t('tour.undo'), t('tour.undoPhone')]
   },
   {
-    title: 'Gradient, breeding, grid info', at: ['#right .side-head', '.side-toggle[data-side=right]', '#panelBtn'],
-    text: 'Build colour gradients, see what you can breed and count the flowers on this grid.'
+    title: t('tour.panelTitle'), at: ['#right .side-head', '.side-toggle[data-side=right]', '#panelBtn'],
+    text: t('tour.panel')
   },
   {
-    title: 'Garden menu', at: ['#mainMenu .drop-btn', '#menuBtn'],
-    text: 'New gardens, grid size, import and export. You can start this tour again here.'
+    title: t('tour.menuTitle'), at: ['#mainMenu .drop-btn', '#menuBtn'],
+    text: t('tour.menu')
   }
 ];
 
@@ -84,11 +81,11 @@ function place() {
 function show(i) {
   index = i;
   const step = TOUR_STEPS[i], last = i === TOUR_STEPS.length - 1;
-  $('tourCount').textContent = `${i + 1} of ${TOUR_STEPS.length}`;
+  $('tourCount').textContent = t('tour.count', { n: i + 1, total: TOUR_STEPS.length });
   $('tourTitle').textContent = step.title;
   $('tourText').textContent = Array.isArray(step.text) ? step.text[phone.matches ? 1 : 0] : step.text;
   $('tourBack').disabled = i === 0;
-  $('tourNext').textContent = last ? 'Done' : 'Next';
+  $('tourNext').textContent = last ? t('common.done') : t('common.next');
   $('tourSkip').hidden = last;
   place();
   $('tourNext').focus();

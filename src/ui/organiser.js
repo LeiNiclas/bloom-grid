@@ -18,6 +18,7 @@ import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
 import { groundAt, groundCells } from '../core/ground.js';
 import { boundsOf, cellOf } from '../core/region.js';
+import { t } from '../core/i18n.js';
 
 export const sourceIds = () => {
   const src = $('orgSource').value, a = arr();
@@ -68,9 +69,9 @@ export function gradientPlan() {
     total = ids.length;
     most = ids.most || ids.length;
     const stops = new Set([$('blendStart').value, ...vias, $('blendEnd').value]).size;
-    if (vias.length && k < vias.length + 2) note = 'The area is too small for all stops.';
+    if (vias.length && k < vias.length + 2) note = t('gradient.tooSmall');
     else if (stops > 1 && k > ids.length && new Set(ids).size === stops)
-      note = most > ids.length ? 'No flower blends smoothly here. Move the slider towards "More flowers".' : 'No flower fits between these colours.';
+      note = most > ids.length ? t('gradient.noBlend') : t('gradient.noneBetween');
     if (ui.reverse) ids.reverse();
   } else {
     const source = sourceIds().filter(id => !ui.excluded.has(id)), mode = $('orgSort').value, sorted = sortColors(source, mode);
@@ -83,7 +84,7 @@ export function gradientPlan() {
       if (ui.reverse) ids = [...ids].reverse();
     }
     const skipped = source.length - total;
-    if (skipped) note = total ? `${skipped} too pale, dark or greyish left out` : 'None of these flowers fits a smooth rainbow. Try "every flower"';
+    if (skipped) note = total ? t('gradient.skipped', { n: skipped }) : t('gradient.noneFits');
   }
   const n = ids.length, cells = {};
   if (n) steps.forEach((group, g) => {
@@ -91,7 +92,7 @@ export function gradientPlan() {
     const id = ids[fill ? Math.floor(g * n / k) : g];
     for (const c of group) cells[(r.x + c.x) + ',' + (r.y + c.y)] = id;
   });
-  if (total > 1 && k === 1) note = 'This area has only one step, so both ends cannot be shown. Pick a longer area or another layout.';
+  if (total > 1 && k === 1) note = t('gradient.oneStep');
   return { ids, total, most, cells, r, k, note };
 }
 export function fillSelect(box, fallback) {
@@ -117,9 +118,9 @@ export function addStop() {
   const from = vias.length ? vias[vias.length - 1].value : $('blendStart').value;
   const middle = blendIds(from, $('blendEnd').value, 3, FLOWERS.map(f => f.id));
   const chip = el('span', { className: 'chip' }), box = el('select', { className: 'wide via' });
-  const remove = el('button', { textContent: 'Remove' });
-  box.setAttribute('aria-label', 'Stop on the way');
-  const row = el('div', { className: 'row via-row' }, el('label', { className: 'end-label' }, 'Via ', chip), box, remove);
+  const remove = el('button', { textContent: t('gradient.remove') });
+  box.setAttribute('aria-label', t('gradient.stopLabel'));
+  const row = el('div', { className: 'row via-row' }, el('label', { className: 'end-label' }, t('gradient.via'), chip), box, remove);
   $('endRow').before(row);
   fillSelect(box, middle.length > 2 ? middle[1] : 'yellow-daisy');
   box.onchange = renderOrganiser;
@@ -129,11 +130,11 @@ export function addStop() {
 export function exclude(id) {
   ui.excluded.add(id);
   renderOrganiser();
-  toast('Left out ' + BY_ID.get(id).name, 'Undo', () => { ui.excluded.delete(id); renderOrganiser(); });
+  toast(t('gradient.leftOut', { name: BY_ID.get(id).name }), t('common.undo'), () => { ui.excluded.delete(id); renderOrganiser(); });
 }
 export function flowerChip(id, label, onTap) {
   const f = BY_ID.get(id);
-  const chip = el('button', { className: `chip q${f.rarity}` + (owned.has(id) ? '' : ' no'), title: `${f.name} - ${RARITIES[f.rarity]} ${colorOf(f)}${owned.has(id) ? '' : ' (unowned)'}${label}` });
+  const chip = el('button', { className: `chip q${f.rarity}` + (owned.has(id) ? '' : ' no'), title: `${f.name} - ${RARITIES[f.rarity]} ${colorOf(f)}${owned.has(id) ? '' : t('common.unownedMark')}${label}` });
   chip.style.backgroundColor = colorOf(f);
   chip.setAttribute('aria-label', chip.title);
   chip.onclick = onTap;
@@ -175,22 +176,22 @@ export function renderOrganiser() {
   for (const box of viaSelects()) paint(box.parentElement.querySelector('.chip'), box.value);
   $('blendAddStop').disabled = viaSelects().length >= MAX_STOPS;
   const plan = gradientPlan(), used = [...new Set(Object.values(plan.cells))].length;
-  if (blend) $('varietyCount').textContent = plan.most > used || $('blendVariety').value > 0 ? `${used} of up to ${plan.most}` : `${used} flowers`;
+  if (blend) $('varietyCount').textContent = plan.most > used || $('blendVariety').value > 0 ? t('gradient.upTo', { used, most: plan.most }) : t('gradient.flowers', { n: used });
   const fixed = new Set(blend ? [$('blendStart').value, $('blendEnd').value, ...viaSelects().map(x => x.value)] : []);
   $('preview').replaceChildren(...plan.ids.map(id => flowerChip(id, '', () =>
-    fixed.has(id) ? toast(`${BY_ID.get(id).name} is a start, end or stop. Change it above.`) : exclude(id))));
+    fixed.has(id) ? toast(t('gradient.fixed', { name: BY_ID.get(id).name })) : exclude(id))));
   $('previewHint').hidden = !plan.ids.length;
   $('leftOut').hidden = !ui.excluded.size;
   $('leftOut').lastElementChild.replaceChildren(...[...ui.excluded].map(id =>
-    flowerChip(id, ' - bring back', () => { ui.excluded.delete(id); renderOrganiser(); })));
-  if (!plan.ids.length) $('preview').append(el('span', { className: 'hint', textContent: 'Tick flowers in the collection, or choose another source.' }));
+    flowerChip(id, t('gradient.bringBack'), () => { ui.excluded.delete(id); renderOrganiser(); })));
+  if (!plan.ids.length) $('preview').append(el('span', { className: 'hint', textContent: t('gradient.noSource') }));
   drawMiniPreview(plan);
   $('miniPreview').hidden = $('orgTarget').hidden = !plan.ids.length;
   $('orgApply').disabled = !used;
   const r = plan.r;
-  const parts = [ui.region ? `Filled area, ${ui.region.size} cells` : `${ui.area ? 'Selection' : 'Whole grid'} ${r.w}x${r.h}`,
-    blend ? `${used} colours` : `${used} of ${plan.total} colours`];
-  if (used > 1) parts.push(`${BY_ID.get(plan.ids[0]).name} to ${BY_ID.get(plan.ids[used - 1]).name}`);
+  const parts = [ui.region ? t('gradient.filled', { n: ui.region.size }) : `${ui.area ? t('gradient.selection') : t('gradient.wholeGrid')} ${r.w}x${r.h}`,
+    blend ? t('gradient.colours', { n: used }) : t('gradient.coloursOf', { used, total: plan.total })];
+  if (used > 1) parts.push(t('gradient.range', { from: BY_ID.get(plan.ids[0]).name, to: BY_ID.get(plan.ids[used - 1]).name }));
   $('orgTarget').textContent = parts.join(' - ') + (plan.note ? '. ' + plan.note : '');
 }
 export function renderTally() {
@@ -198,24 +199,24 @@ export function renderTally() {
   for (const id of Object.values(arr().cells)) counts.set(id, (counts.get(id) || 0) + 1);
   renderGridNeeds([...counts.keys()]);
   $('tallySort').parentElement.hidden = !counts.size;
-  if (!counts.size) return $('tally').replaceChildren(el('p', { className: 'hint', textContent: 'The grid is empty.' }));
+  if (!counts.size) return $('tally').replaceChildren(el('p', { className: 'hint', textContent: t('tally.empty') }));
   const ids = sortFlowers([...counts.keys()].map(id => BY_ID.get(id)), prefs.tallySort).map(f => f.id);
   const total = [...counts.values()].reduce((s, v) => s + v, 0);
   const missing = ids.filter(id => !owned.has(id)).length;
   const a = arr(), done = new Map();
   for (const [key, id] of Object.entries(a.cells)) if (isPlanted(a, key)) done.set(id, (done.get(id) || 0) + 1);
   const planting = ui.tool === 'plant' || progress().done > 0;
-  const amount = id => planting ? `${done.get(id) || 0}/${counts.get(id)} planted` : 'x' + counts.get(id);
+  const amount = id => planting ? t('tally.planted', { done: done.get(id) || 0, total: counts.get(id) }) : 'x' + counts.get(id);
   const show = id => () => {
     ui.highlight = ui.highlight === id ? null : id;
     closeSheet(); renderGrid();
-    if (ui.highlight) toast('Showing ' + BY_ID.get(id).name, 'Show all', () => { ui.highlight = null; renderGrid(); });
+    if (ui.highlight) toast(t('tally.showing', { name: BY_ID.get(id).name }), t('tally.showAll'), () => { ui.highlight = null; renderGrid(); });
   };
   $('tally').replaceChildren(
-    el('p', { className: 'hint', textContent: `${total} flowers, ${ids.length} kinds, ${missing} not owned` }),
+    el('p', { className: 'hint', textContent: t('tally.summary', { total, kinds: ids.length, missing }) }),
     el('table', {}, ...ids.map(id => el('tr', { className: owned.has(id) ? '' : 'missing', onclick: show(id), style: 'cursor:pointer' },
       el('td', {}, gem(id, 'small')),
-      el('td', {}, BY_ID.get(id).name + (owned.has(id) ? '' : ' (unowned)'), ' ', rarityTag(id)),
+      el('td', {}, BY_ID.get(id).name + (owned.has(id) ? '' : t('common.unownedMark')), ' ', rarityTag(id)),
       el('td', { textContent: amount(id) })))));
 }
 
@@ -234,6 +235,6 @@ export function initOrganiser() {
       Object.assign(a.cells, plan.cells);
     });
     closeSheet();
-    if (replaced || phone.matches) toast(replaced ? `Gradient placed, ${replaced} flower(s) replaced.` : 'Gradient placed.', 'Undo', () => step('undo', 'redo'));
+    if (replaced || phone.matches) toast(replaced ? t('gradient.placedReplaced', { n: replaced }) : t('gradient.placed'), t('common.undo'), () => step('undo', 'redo'));
   };
 }

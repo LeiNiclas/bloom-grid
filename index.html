@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1d">
-<title>Bloom Grid - flower layout planner</title>
+<title data-i18n="ui.bloomGridFlowerLayoutPlanner">Bloom Grid - flower layout planner</title>
 <meta name="description" content="Unofficial flower layout planner for the game Petit Planet: plan gardens, blend colours and look up breeding pairs.">
 <meta property="og:title" content="Bloom Grid - flower layout planner">
 <meta property="og:description" content="Unofficial flower layout planner for the game Petit Planet: plan gardens, blend colours and look up breeding pairs.">
@@ -20,45 +20,45 @@
 </head>
 <body>
 <header>
-  <button class="side-toggle desktop-only" data-side="left" data-icon="atlas" title="Show or hide the flower atlas ([)">Atlas</button>
+  <button class="side-toggle desktop-only" data-side="left" data-icon="atlas" title="Show or hide the flower atlas ([)" data-i18n="ui.atlas" data-i18n-title="ui.showOrHideTheFlower">Atlas</button>
   <h1 aria-label="Bloom Grid">Bl<svg class="o" viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><mask id="oLeft"><rect x="-2" y="-2" width="4" height="4" fill="#fff"/><circle r=".4"/></mask><g fill="#FEBE4E" mask="url(#oLeft)"><ellipse cy="-.55" rx=".49" ry=".45"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(72)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(144)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(216)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(288)"/></g></svg><svg class="o" viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><mask id="oRight"><rect x="-2" y="-2" width="4" height="4" fill="#fff"/><circle r=".4"/></mask><g fill="#A250EB" mask="url(#oRight)"><ellipse cy="-.55" rx=".33" ry=".45"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(45)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(90)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(135)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(180)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(225)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(270)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(315)"/></g></svg>m Grid</h1>
-  <select id="arrSelect" aria-label="Arrangement"></select>
+  <select id="arrSelect" aria-label="Arrangement" data-i18n-label="ui.arrangement"></select>
   <div id="menu" class="sheet" data-name="menu">
-    <div class="sheet-title">Garden<button class="sheet-close" data-icon="close">Close</button></div>
+    <div class="sheet-title"><span data-i18n="ui.garden">Garden</span><button class="sheet-close" data-icon="close" data-i18n="ui.close">Close</button></div>
     <div class="dropdown" id="mainMenu">
-      <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Garden menu" title="Garden menu"></button>
+      <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Garden menu" title="Garden menu" data-i18n-title="ui.gardenMenu" data-i18n-label="ui.gardenMenu"></button>
       <div class="drop-panel">
         <div class="items">
-          <button id="arrNew">New garden</button>
-          <button id="arrRename">Rename</button>
-          <button id="arrCopy">Duplicate</button>
-          <button id="arrDelete" class="danger">Delete</button>
+          <button id="arrNew" data-i18n="ui.newGarden">New garden</button>
+          <button id="arrRename" data-i18n="ui.rename">Rename</button>
+          <button id="arrCopy" data-i18n="ui.duplicate">Duplicate</button>
+          <button id="arrDelete" class="danger" data-i18n="ui.delete">Delete</button>
         </div>
-        <div class="items size" title="At most 64 x 64">
-          <span>Size</span>
-          <input id="gridW" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid width"> x
-          <input id="gridH" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid height">
-          <button id="resize">Resize</button>
-        </div>
-        <div class="items">
-          <button id="pasteBtn" title="Ctrl+V" hidden>Paste copied area</button>
-          <label class="check item" id="pairsLabel" title="Outline neighbouring pairs that can crossbreed"><input type="checkbox" id="showPairs"> Show breeding pairs</label>
-          <button id="clear" class="danger">Clear grid</button>
+        <div class="items size" title="At most 64 x 64" data-i18n-title="ui.atMost64X64">
+          <span data-i18n="ui.size">Size</span>
+          <input id="gridW" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid width" data-i18n-label="ui.gridWidth"> x
+          <input id="gridH" type="number" inputmode="numeric" min="1" max="64" aria-label="Grid height" data-i18n-label="ui.gridHeight">
+          <button id="resize" data-i18n="ui.resize">Resize</button>
         </div>
         <div class="items">
-          <button id="importBtn">Import garden</button>
-          <button id="exportOne" title="Export only the current garden">Export current garden</button>
-          <button id="exportAll">Export all gardens</button>
+          <button id="pasteBtn" title="Ctrl+V" hidden data-i18n="ui.pasteCopiedArea">Paste copied area</button>
+          <label class="check item" id="pairsLabel" title="Outline neighbouring pairs that can crossbreed" data-i18n-title="ui.outlineNeighbouringPairsThatCan"><input type="checkbox" id="showPairs"> <span data-i18n="ui.showBreedingPairs">Show breeding pairs</span></label>
+          <button id="clear" class="danger" data-i18n="ui.clearGrid">Clear grid</button>
+        </div>
+        <div class="items">
+          <button id="importBtn" data-i18n="ui.importGarden">Import garden</button>
+          <button id="exportOne" title="Export only the current garden" data-i18n="ui.exportCurrentGarden" data-i18n-title="ui.exportOnlyTheCurrentGarden">Export current garden</button>
+          <button id="exportAll" data-i18n="ui.exportAllGardens">Export all gardens</button>
           <span class="backup-note" id="backupNote" hidden></span>
-          <button id="exportPng">Export PNG</button>
+          <button id="exportPng" data-i18n="ui.exportPng">Export PNG</button>
           <input id="importFile" type="file" accept=".json,application/json" hidden>
         </div>
         <div id="menuExtra"></div>
         <div class="items">
-          <button id="lookBtn">Appearance</button>
-          <button id="resourcesBtn">Resources</button>
-          <button id="shortcutsBtn">Keyboard shortcuts</button>
-          <button id="tourBtn">Show tutorial</button>
+          <button id="lookBtn" data-i18n="ui.appearance">Appearance</button>
+          <button id="resourcesBtn" data-i18n="ui.resources">Resources</button>
+          <button id="shortcutsBtn" data-i18n="ui.keyboardShortcuts">Keyboard shortcuts</button>
+          <button id="tourBtn" data-i18n="ui.showTutorial">Show tutorial</button>
         </div>
       </div>
     </div>
@@ -66,61 +66,61 @@
   <div id="status"></div>
   <div id="saveState" role="status"></div>
   <span id="zoomGroup">
-    <button id="zoomOut" class="icon-btn" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
-    <button id="zoomFit" class="icon-btn" data-icon="fit" title="Fit the whole grid">Fit grid</button>
-    <button id="zoomIn" class="icon-btn" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+    <button id="zoomOut" class="icon-btn" data-icon="minus" aria-label="Zoom out" title="Zoom out" data-i18n-title="ui.zoomOut" data-i18n-label="ui.zoomOut"></button>
+    <button id="zoomFit" class="icon-btn" data-icon="fit" title="Fit the whole grid" data-i18n="ui.fitGrid" data-i18n-title="ui.fitTheWholeGrid">Fit grid</button>
+    <button id="zoomIn" class="icon-btn" data-icon="plus" aria-label="Zoom in" title="Zoom in" data-i18n-title="ui.zoomIn" data-i18n-label="ui.zoomIn"></button>
   </span>
-  <button class="side-toggle desktop-only" data-side="right" data-icon="panel" title="Show or hide gradient, breeding and grid info (])">Gradient &amp; Breeding</button>
-  <button id="menuBtn" class="phone-only icon-btn" data-sheet="menu" data-icon="dots" aria-label="Garden menu"></button>
+  <button class="side-toggle desktop-only" data-side="right" data-icon="panel" title="Show or hide gradient, breeding and grid info (])" data-i18n="ui.gradientBreeding" data-i18n-title="ui.showOrHideGradientBreeding">Gradient &amp; Breeding</button>
+  <button id="menuBtn" class="phone-only icon-btn" data-sheet="menu" data-icon="dots" aria-label="Garden menu" data-i18n-label="ui.gardenMenu"></button>
 </header>
 
 <main>
-  <aside id="left" class="sheet" data-name="flowers" aria-label="Flower collection">
-    <div class="sheet-title">Flowers<button class="sheet-close" data-icon="close">Close</button></div>
+  <aside id="left" class="sheet" data-name="flowers" aria-label="Flower collection" data-i18n-label="ui.flowerCollection">
+    <div class="sheet-title"><span data-i18n="ui.flowers">Flowers</span><button class="sheet-close" data-icon="close" data-i18n="ui.close">Close</button></div>
     <div id="filters">
       <div class="row">
-        <input id="search" type="search" placeholder="Search flowers">
-        <button id="filterToggle" aria-expanded="false" aria-controls="filterPanel">Filter</button>
+        <input id="search" type="search" placeholder="Search flowers" data-i18n-placeholder="ui.searchFlowers">
+        <button id="filterToggle" aria-expanded="false" aria-controls="filterPanel" data-i18n="ui.filter">Filter</button>
         <div class="dropdown" id="atlasMenu">
-          <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Atlas actions" title="Atlas actions"></button>
+          <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Atlas actions" title="Atlas actions" data-i18n-title="ui.atlasActions" data-i18n-label="ui.atlasActions"></button>
           <div class="drop-panel">
             <span class="drop-label" id="ownedCount"></span>
             <div class="items">
-              <button id="ownShown" title="Mark every listed flower as owned">Mark listed as owned</button>
-              <button id="unownShown" title="Mark every listed flower as unowned">Mark listed as unowned</button>
-              <button id="pickToggle">Tick flowers for gradient</button>
+              <button id="ownShown" title="Mark every listed flower as owned" data-i18n="ui.markListedAsOwned" data-i18n-title="ui.markEveryListedFlowerAs">Mark listed as owned</button>
+              <button id="unownShown" title="Mark every listed flower as unowned" data-i18n="ui.markListedAsUnowned" data-i18n-title="ui.markEveryListedFlowerAs2">Mark listed as unowned</button>
+              <button id="pickToggle" data-i18n="ui.tickFlowersForGradient">Tick flowers for gradient</button>
             </div>
           </div>
         </div>
       </div>
       <div id="filterPanel" hidden>
       <div class="row">
-        <select id="filterSpecies" class="wide" aria-label="Filter by species"><option value="">All species</option></select>
-        <select id="filterOwned" class="wide" aria-label="Filter by ownership">
-          <option value="all">All flowers</option>
-          <option value="owned">Owned</option>
-          <option value="unowned">Unowned</option>
-          <option value="breedable">Breedable now</option>
+        <select id="filterSpecies" class="wide" aria-label="Filter by species" data-i18n-label="ui.filterBySpecies"><option value="" data-i18n="ui.allSpecies">All species</option></select>
+        <select id="filterOwned" class="wide" aria-label="Filter by ownership" data-i18n-label="ui.filterByOwnership">
+          <option value="all" data-i18n="ui.allFlowers">All flowers</option>
+          <option value="owned" data-i18n="ui.owned">Owned</option>
+          <option value="unowned" data-i18n="ui.unowned">Unowned</option>
+          <option value="breedable" data-i18n="ui.breedableNow">Breedable now</option>
         </select>
       </div>
       <div class="row">
-        <select id="atlasSort" class="wide" aria-label="Sort flowers">
-          <option value="species">Sort: Species</option>
-          <option value="name">Sort: Name</option>
-          <option value="rarity">Sort: Rarity</option>
+        <select id="atlasSort" class="wide" aria-label="Sort flowers" data-i18n-label="ui.sortFlowers">
+          <option value="species" data-i18n="ui.sortSpecies">Sort: Species</option>
+          <option value="name" data-i18n="ui.sortName">Sort: Name</option>
+          <option value="rarity" data-i18n="ui.sortRarity">Sort: Rarity</option>
         </select>
       </div>
       </div>
-      <div class="row" id="pickBar"><span class="wide">Ticking flowers for the gradient</span><button id="pickDone">Done</button></div>
+      <div class="row" id="pickBar"><span class="wide" data-i18n="ui.tickingFlowersForTheGradient">Ticking flowers for the gradient</span><button id="pickDone" data-i18n="ui.done">Done</button></div>
     </div>
     <div id="list"></div>
-    <section id="detailSection" aria-label="Current flower"><div id="detail"></div></section>
+    <section id="detailSection" aria-label="Current flower" data-i18n-label="ui.currentFlower"><div id="detail"></div></section>
   </aside>
 
   <div id="stageCol">
     <div id="stageBox">
       <div id="stage">
-        <div id="gridWrap"><div id="grid" tabindex="0" aria-label="Flower grid. Use arrow keys to move the cursor, Enter to apply the current tool."></div></div>
+        <div id="gridWrap"><div id="grid" tabindex="0" aria-label="Flower grid. Use arrow keys to move the cursor, Enter to apply the current tool." data-i18n-label="ui.flowerGridUseArrowKeys"></div></div>
       </div>
       <div id="emptyHint" hidden></div>
       <div id="inspectCard" hidden></div>
@@ -131,173 +131,173 @@
       <div id="float">
         <div id="areaBar" class="pill" hidden>
           <span></span>
-          <button id="areaGradient" data-icon="gradient">Gradient</button>
-          <button id="areaFill" data-icon="fill">Fill</button>
-          <button id="areaErase" data-icon="erase">Erase</button>
-          <button id="areaCopy" data-icon="copy" title="Copy (Ctrl+C)">Copy</button>
-          <button id="areaMirrorRight" data-icon="mirrorRight" title="Add a mirrored copy to the right">Mirror right</button>
-          <button id="areaMirrorDown" data-icon="mirrorDown" title="Add a mirrored copy below">Mirror down</button>
-          <button id="areaNone" data-icon="close" title="Deselect">Deselect</button>
+          <button id="areaGradient" data-icon="gradient" data-i18n="ui.gradient">Gradient</button>
+          <button id="areaFill" data-icon="fill" data-i18n="ui.fill">Fill</button>
+          <button id="areaErase" data-icon="erase" data-i18n="ui.erase">Erase</button>
+          <button id="areaCopy" data-icon="copy" title="Copy (Ctrl+C)" data-i18n="ui.copy" data-i18n-title="ui.copyCtrlC">Copy</button>
+          <button id="areaMirrorRight" data-icon="mirrorRight" title="Add a mirrored copy to the right" data-i18n="ui.mirrorRight" data-i18n-title="ui.addAMirroredCopyTo">Mirror right</button>
+          <button id="areaMirrorDown" data-icon="mirrorDown" title="Add a mirrored copy below" data-i18n="ui.mirrorDown" data-i18n-title="ui.addAMirroredCopyBelow">Mirror down</button>
+          <button id="areaNone" data-icon="close" title="Deselect" data-i18n="ui.deselect" data-i18n-title="ui.deselect">Deselect</button>
         </div>
         <div id="pasteBar" class="modeBar pill" hidden>
           <span></span>
-          <button id="turnH" data-icon="mirrorRight" title="Flip left and right">Flip L/R</button>
-          <button id="turnV" data-icon="mirrorDown" title="Flip top and bottom">Flip U/D</button>
-          <button id="turnR" data-icon="rotate">Rotate</button>
-          <button id="pasteDone" class="on">Done</button>
+          <button id="turnH" data-icon="mirrorRight" title="Flip left and right" data-i18n="ui.flipLR" data-i18n-title="ui.flipLeftAndRight">Flip L/R</button>
+          <button id="turnV" data-icon="mirrorDown" title="Flip top and bottom" data-i18n="ui.flipUD" data-i18n-title="ui.flipTopAndBottom">Flip U/D</button>
+          <button id="turnR" data-icon="rotate" data-i18n="ui.rotate">Rotate</button>
+          <button id="pasteDone" class="on" data-i18n="ui.done">Done</button>
         </div>
         <div id="plantBar" class="modeBar pill" hidden>
           <span></span>
-          <button id="plantReset">Reset marks</button>
+          <button id="plantReset" data-i18n="ui.resetMarks">Reset marks</button>
         </div>
         <div id="toolOptions" class="pill" hidden>
           <div class="options" id="groundPanel" hidden>
-            <span class="seg"><button data-ground="path">Path</button><button data-ground="water">Water</button></span>
-            <label class="check"><input type="checkbox" id="groundOverwrite"> Overwrite flowers</label>
-            <button id="clearGround" class="danger">Remove all paths</button>
+            <span class="seg"><button data-ground="path" data-i18n="ui.path">Path</button><button data-ground="water" data-i18n="ui.water">Water</button></span>
+            <label class="check"><input type="checkbox" id="groundOverwrite"> <span data-i18n="ui.overwriteFlowers">Overwrite flowers</span></label>
+            <button id="clearGround" class="danger" data-i18n="ui.removeAllPaths">Remove all paths</button>
           </div>
           <div class="options" id="fillOptions" hidden>
-            <span class="seg"><button data-with="flower">Flower</button><button data-with="path">Path</button><button data-with="water">Water</button><button data-with="erase">Erase</button></span>
-            <label class="check" title="Mark the area for the gradient panel"><input type="checkbox" id="fillGradient"> Gradient</label>
+            <span class="seg"><button data-with="flower" data-i18n="ui.flower">Flower</button><button data-with="path" data-i18n="ui.path">Path</button><button data-with="water" data-i18n="ui.water">Water</button><button data-with="erase" data-i18n="ui.erase">Erase</button></span>
+            <label class="check" title="Mark the area for the gradient panel" data-i18n-title="ui.markTheAreaForThe"><input type="checkbox" id="fillGradient"> <span data-i18n="ui.gradient">Gradient</span></label>
           </div>
-          <div class="options" id="sizeOptions" aria-label="Brush size">
+          <div class="options" id="sizeOptions" aria-label="Brush size" data-i18n-label="ui.brushSize">
             <span class="seg"><button data-size="1">1x1</button><button data-size="2">2x2</button><button data-size="3">3x3</button></span>
           </div>
           <div class="options" id="shapeOptions" hidden>
-            <span class="seg"><button data-shape="rect" data-icon="rect" title="Rectangle"></button><button data-shape="ellipse" data-icon="ellipse" title="Ellipse"></button><button data-shape="triangle" data-icon="triangle" title="Triangle"></button></span>
-            <span class="seg"><button data-fill="filled" data-icon="filled" title="Filled"></button><button data-fill="outline" data-icon="outline" title="Outline"></button></span>
-            <label class="check" id="shapeWidthLabel">Border
+            <span class="seg"><button data-shape="rect" data-icon="rect" title="Rectangle" data-i18n-title="ui.rectangle"></button><button data-shape="ellipse" data-icon="ellipse" title="Ellipse" data-i18n-title="ui.ellipse"></button><button data-shape="triangle" data-icon="triangle" title="Triangle" data-i18n-title="ui.triangle"></button></span>
+            <span class="seg"><button data-fill="filled" data-icon="filled" title="Filled" data-i18n-title="ui.filled"></button><button data-fill="outline" data-icon="outline" title="Outline" data-i18n-title="ui.outline"></button></span>
+            <label class="check" id="shapeWidthLabel"><span data-i18n="ui.border">Border</span>
               <select id="shapeWidth"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
             </label>
-            <select id="shapeDir" aria-label="Triangle direction">
-              <option value="up">Up</option><option value="down">Down</option><option value="left">Left</option><option value="right">Right</option>
+            <select id="shapeDir" aria-label="Triangle direction" data-i18n-label="ui.triangleDirection">
+              <option value="up" data-i18n="ui.up">Up</option><option value="down" data-i18n="ui.down">Down</option><option value="left" data-i18n="ui.left">Left</option><option value="right" data-i18n="ui.right">Right</option>
             </select>
-            <label class="check" title="Same width and height"><input type="checkbox" id="shapeSquare"> 1:1</label>
+            <label class="check" title="Same width and height" data-i18n-title="ui.sameWidthAndHeight"><input type="checkbox" id="shapeSquare"> 1:1</label>
           </div>
         </div>
       </div>
     </div>
     <div id="toolbar">
       <div id="toolPick">
-        <button id="toolBtn" class="phone-only" aria-haspopup="true" aria-expanded="false" title="Choose a tool"></button>
+        <button id="toolBtn" class="phone-only" aria-haspopup="true" aria-expanded="false" title="Choose a tool" data-i18n-title="ui.chooseATool"></button>
         <div id="tools">
-          <button data-tool="inspect" data-icon="inspect" data-key="I">Inspect</button>
-          <button data-tool="paint" data-icon="paint" data-key="B">Paint</button>
-          <button data-tool="move" data-icon="move" data-key="V">Move</button>
-          <button data-tool="erase" data-icon="erase" data-key="E">Erase</button>
-          <button data-tool="shape" data-icon="shape" data-key="S">Shape</button>
-          <button data-tool="fill" data-icon="fill" data-key="F">Fill</button>
-          <button data-tool="ground" data-icon="ground" data-key="P">Ground</button>
-          <button data-tool="area" data-icon="area" data-key="M">Area</button>
-          <button data-tool="plant" data-icon="plant" data-key="G">Plant</button>
+          <button data-tool="inspect" data-icon="inspect" data-key="I" data-i18n="ui.inspect">Inspect</button>
+          <button data-tool="paint" data-icon="paint" data-key="B" data-i18n="ui.paint">Paint</button>
+          <button data-tool="move" data-icon="move" data-key="V" data-i18n="ui.move">Move</button>
+          <button data-tool="erase" data-icon="erase" data-key="E" data-i18n="ui.erase">Erase</button>
+          <button data-tool="shape" data-icon="shape" data-key="S" data-i18n="ui.shape">Shape</button>
+          <button data-tool="fill" data-icon="fill" data-key="F" data-i18n="ui.fill">Fill</button>
+          <button data-tool="ground" data-icon="ground" data-key="P" data-i18n="ui.ground">Ground</button>
+          <button data-tool="area" data-icon="area" data-key="M" data-i18n="ui.area">Area</button>
+          <button data-tool="plant" data-icon="plant" data-key="G" data-i18n="ui.plant">Plant</button>
         </div>
       </div>
       <div id="actions">
-        <button id="brushChip" data-sheet="flowers" aria-label="Current flower, open the collection"><span class="gem"><img alt=""></span><span class="label"></span></button>
-        <button id="undo" class="icon-btn" data-icon="undo" title="Undo (Ctrl+Z)">Undo</button>
-        <button id="redo" class="icon-btn" data-icon="redo" title="Redo (Ctrl+Y)">Redo</button>
-        <button id="panelBtn" class="phone-only icon-btn" data-sheet="panel" data-icon="panel" aria-label="Gradient, breeding and grid info"></button>
+        <button id="brushChip" data-sheet="flowers" aria-label="Current flower, open the collection" data-i18n-label="ui.currentFlowerOpenTheCollection"><span class="gem"><img alt=""></span><span class="label"></span></button>
+        <button id="undo" class="icon-btn" data-icon="undo" title="Undo (Ctrl+Z)" data-i18n="ui.undo" data-i18n-title="ui.undoCtrlZ">Undo</button>
+        <button id="redo" class="icon-btn" data-icon="redo" title="Redo (Ctrl+Y)" data-i18n="ui.redo" data-i18n-title="ui.redoCtrlY">Redo</button>
+        <button id="panelBtn" class="phone-only icon-btn" data-sheet="panel" data-icon="panel" aria-label="Gradient, breeding and grid info" data-i18n-label="ui.gradientBreedingAndGridInfo"></button>
       </div>
     </div>
   </div>
 
   <aside id="right" class="sheet show-gradient" data-name="panel">
     <div class="side-head">
-      <button data-panel="gradient">Gradient</button>
-      <button data-panel="breeding">Breeding</button>
-      <button data-panel="info">This grid</button>
-      <button class="sheet-close phone-only icon-btn" data-icon="close">Close</button>
+      <button data-panel="gradient" data-i18n="ui.gradient">Gradient</button>
+      <button data-panel="breeding" data-i18n="ui.breeding">Breeding</button>
+      <button data-panel="info" data-i18n="ui.thisGrid">This grid</button>
+      <button class="sheet-close phone-only icon-btn" data-icon="close" data-i18n="ui.close">Close</button>
     </div>
     <section class="pad" data-tab="gradient" id="gradientPanel">
       <div class="row">
-        <select id="orgMode" aria-label="Gradient mode" class="wide">
-          <option value="sort">Sort a set of flowers</option>
-          <option value="blend">Blend from one flower to another</option>
+        <select id="orgMode" aria-label="Gradient mode" class="wide" data-i18n-label="ui.gradientMode">
+          <option value="sort" data-i18n="ui.sortASetOfFlowers">Sort a set of flowers</option>
+          <option value="blend" data-i18n="ui.blendFromOneFlowerTo">Blend from one flower to another</option>
         </select>
       </div>
       <div id="sortOptions">
         <div class="row">
-          <select id="orgSource" class="wide" aria-label="Flowers to sort">
-            <option value="picked">Ticked in collection</option>
-            <option value="all" selected>All flowers</option>
-            <option value="grid">Flowers on the grid</option>
-            <option value="area">Flowers in selected area</option>
+          <select id="orgSource" class="wide" aria-label="Flowers to sort" data-i18n-label="ui.flowersToSort">
+            <option value="picked" data-i18n="ui.tickedInCollection">Ticked in collection</option>
+            <option value="all" selected data-i18n="ui.allFlowers">All flowers</option>
+            <option value="grid" data-i18n="ui.flowersOnTheGrid">Flowers on the grid</option>
+            <option value="area" data-i18n="ui.flowersInSelectedArea">Flowers in selected area</option>
           </select>
         </div>
-        <div class="row" id="ownedAllRow"><label class="check"><input type="checkbox" id="orgOwnedAll" checked> Only owned flowers</label></div>
+        <div class="row" id="ownedAllRow"><label class="check"><input type="checkbox" id="orgOwnedAll" checked> <span data-i18n="ui.onlyOwnedFlowers">Only owned flowers</span></label></div>
         <div class="row" id="pickRow">
-          <button id="pickFlowers">Tick flowers</button>
-          <button id="clearPicked" class="quiet">Untick all</button>
+          <button id="pickFlowers" data-i18n="ui.tickFlowers">Tick flowers</button>
+          <button id="clearPicked" class="quiet" data-i18n="ui.untickAll">Untick all</button>
         </div>
         <div class="row">
-          <select id="orgSort" class="wide" aria-label="Sort method">
-            <option value="spectrum">Smooth rainbow (skips misfits)</option>
-            <option value="rainbow">Rainbow (every flower)</option>
-            <option value="smooth">Smoothest transition</option>
-            <option value="light">Light to dark</option>
+          <select id="orgSort" class="wide" aria-label="Sort method" data-i18n-label="ui.sortMethod">
+            <option value="spectrum" data-i18n="ui.smoothRainbowSkipsMisfits">Smooth rainbow (skips misfits)</option>
+            <option value="rainbow" data-i18n="ui.rainbowEveryFlower">Rainbow (every flower)</option>
+            <option value="smooth" data-i18n="ui.smoothestTransition">Smoothest transition</option>
+            <option value="light" data-i18n="ui.lightToDark">Light to dark</option>
           </select>
-          <button id="orgReverse" class="icon-btn" data-icon="swap" title="Reverse the order">Reverse</button>
+          <button id="orgReverse" class="icon-btn" data-icon="swap" title="Reverse the order" data-i18n="ui.reverse" data-i18n-title="ui.reverseTheOrder">Reverse</button>
         </div>
       </div>
       <div id="blendOptions" hidden>
-        <div class="row"><label class="end-label">Start <span class="chip" id="startChip"></span></label><select id="blendStart" class="wide"></select></div>
-        <div class="row" id="endRow"><label class="end-label">End <span class="chip" id="endChip"></span></label><select id="blendEnd" class="wide"></select></div>
-        <div class="row"><button id="blendAddStop" class="quiet" data-icon="plus">Add stop</button><button id="blendSwap" class="quiet" data-icon="swap">Swap ends</button></div>
+        <div class="row"><label class="end-label"><span data-i18n="ui.start">Start</span> <span class="chip" id="startChip"></span></label><select id="blendStart" class="wide"></select></div>
+        <div class="row" id="endRow"><label class="end-label"><span data-i18n="ui.end">End</span> <span class="chip" id="endChip"></span></label><select id="blendEnd" class="wide"></select></div>
+        <div class="row"><button id="blendAddStop" class="quiet" data-icon="plus" data-i18n="ui.addStop">Add stop</button><button id="blendSwap" class="quiet" data-icon="swap" data-i18n="ui.swapEnds">Swap ends</button></div>
         <div class="variety">
-          <input type="range" id="blendVariety" min="0" max="100" step="5" value="0" aria-label="Smoother blending or more flowers">
-          <div class="ends"><span>Smoother</span><span id="varietyCount"></span><span>More flowers</span></div>
+          <input type="range" id="blendVariety" min="0" max="100" step="5" value="0" aria-label="Smoother blending or more flowers" data-i18n-label="ui.smootherBlendingOrMoreFlowers">
+          <div class="ends"><span data-i18n="ui.smoother">Smoother</span><span id="varietyCount"></span><span data-i18n="ui.moreFlowers">More flowers</span></div>
         </div>
       </div>
       <div class="row">
-        <select id="orgPattern" class="wide" aria-label="Layout pattern">
-          <option value="columns">Vertical bands</option>
-          <option value="rows">Horizontal bands</option>
-          <option value="diagonal">Diagonal</option>
-          <option value="rings">Rings from centre</option>
-          <option value="snake">Snake (cell by cell)</option>
+        <select id="orgPattern" class="wide" aria-label="Layout pattern" data-i18n-label="ui.layoutPattern">
+          <option value="columns" data-i18n="ui.verticalBands">Vertical bands</option>
+          <option value="rows" data-i18n="ui.horizontalBands">Horizontal bands</option>
+          <option value="diagonal" data-i18n="ui.diagonal">Diagonal</option>
+          <option value="rings" data-i18n="ui.ringsFromCentre">Rings from centre</option>
+          <option value="snake" data-i18n="ui.snakeCellByCell">Snake (cell by cell)</option>
         </select>
       </div>
-      <div class="row"><button id="orgSelect" data-icon="area">Select area</button><button id="orgWhole" class="quiet">Whole grid</button></div>
+      <div class="row"><button id="orgSelect" data-icon="area" data-i18n="ui.selectArea">Select area</button><button id="orgWhole" class="quiet" data-i18n="ui.wholeGrid">Whole grid</button></div>
       <details class="more">
-        <summary>More options</summary>
-        <div class="row" id="ownedRow"><label class="check"><input type="checkbox" id="orgOwned"> Only owned flowers</label></div>
-        <div class="row"><label class="check"><input type="checkbox" id="orgFill" checked> Fill whole area</label></div>
+        <summary data-i18n="ui.moreOptions">More options</summary>
+        <div class="row" id="ownedRow"><label class="check"><input type="checkbox" id="orgOwned"> <span data-i18n="ui.onlyOwnedFlowers">Only owned flowers</span></label></div>
+        <div class="row"><label class="check"><input type="checkbox" id="orgFill" checked> <span data-i18n="ui.fillWholeArea">Fill whole area</span></label></div>
         <div class="row">
-          <select id="orgOverflow" aria-label="When there are more colours than room" class="wide">
-            <option value="compress">Too many: compress, keep ends</option>
-            <option value="cut">Too many: cut off the end</option>
+          <select id="orgOverflow" aria-label="When there are more colours than room" class="wide" data-i18n-label="ui.whenThereAreMoreColours">
+            <option value="compress" data-i18n="ui.tooManyCompressKeepEnds">Too many: compress, keep ends</option>
+            <option value="cut" data-i18n="ui.tooManyCutOffThe">Too many: cut off the end</option>
           </select>
         </div>
       </details>
-      <canvas id="miniPreview" aria-label="Preview of the gradient"></canvas>
+      <canvas id="miniPreview" aria-label="Preview of the gradient" data-i18n-label="ui.previewOfTheGradient"></canvas>
       <p class="hint" id="orgTarget"></p>
       <div class="chips" id="preview"></div>
-      <p class="hint" id="previewHint">Tap a colour to leave that flower out.</p>
+      <p class="hint" id="previewHint" data-i18n="ui.tapAColourToLeave">Tap a colour to leave that flower out.</p>
       <div id="leftOut" hidden>
-        <div class="row"><span class="hint wide">Left out (tap to bring back)</span><button id="restoreAll" class="quiet">Restore all</button></div>
+        <div class="row"><span class="hint wide" data-i18n="ui.leftOutTapToBring">Left out (tap to bring back)</span><button id="restoreAll" class="quiet" data-i18n="ui.restoreAll">Restore all</button></div>
         <div class="chips"></div>
       </div>
-      <div class="row apply"><button id="orgApply" class="on wide">Place gradient</button></div>
+      <div class="row apply"><button id="orgApply" class="on wide" data-i18n="ui.placeGradient">Place gradient</button></div>
     </section>
     <section class="pad" data-tab="breeding" id="breedPanel">
       <div class="row segmented">
-        <button data-breed="all" class="on">All</button>
-        <button data-breed="ready">Ready now</button>
-        <button data-breed="missing">Not owned</button>
+        <button data-breed="all" class="on" data-i18n="ui.all">All</button>
+        <button data-breed="ready" data-i18n="ui.readyNow">Ready now</button>
+        <button data-breed="missing" data-i18n="ui.notOwned">Not owned</button>
       </div>
-      <div class="row"><select id="breedSpecies" aria-label="Species" class="wide"><option value="">All species</option></select></div>
+      <div class="row"><select id="breedSpecies" aria-label="Species" class="wide" data-i18n-label="ui.species"><option value="" data-i18n="ui.allSpecies">All species</option></select></div>
       <details class="more">
-        <summary>How breeding works</summary>
-        <p class="hint">Plant the two parents side by side, leave empty cells next to them and water daily. The new colour can sprout in an empty neighbouring cell.</p>
+        <summary data-i18n="ui.howBreedingWorks">How breeding works</summary>
+        <p class="hint" data-i18n="ui.plantTheTwoParentsSide">Plant the two parents side by side, leave empty cells next to them and water daily. The new colour can sprout in an empty neighbouring cell.</p>
       </details>
       <div id="breedList"></div>
     </section>
     <section class="pad" data-tab="info">
       <div class="row">
-        <select id="tallySort" class="wide" aria-label="Sort the flowers on this grid">
-          <option value="species">Sort: Species</option>
-          <option value="name">Sort: Name</option>
-          <option value="rarity">Sort: Rarity</option>
+        <select id="tallySort" class="wide" aria-label="Sort the flowers on this grid" data-i18n-label="ui.sortTheFlowersOnThis">
+          <option value="species" data-i18n="ui.sortSpecies">Sort: Species</option>
+          <option value="name" data-i18n="ui.sortName">Sort: Name</option>
+          <option value="rarity" data-i18n="ui.sortRarity">Sort: Rarity</option>
         </select>
       </div>
       <div id="tally"></div>
@@ -305,54 +305,54 @@
     </section>
     <section class="pad" data-tab="info">
       <details class="more">
-        <summary>Flower colours</summary>
-        <p class="hint">Petal colours were measured from in-game icons. Lighting in game may differ; you can sample your own screenshot.</p>
-        <div class="row"><button id="shotBtn">Sample from screenshot</button></div>
+        <summary data-i18n="ui.flowerColours">Flower colours</summary>
+        <p class="hint" data-i18n="ui.petalColoursWereMeasuredFrom">Petal colours were measured from in-game icons. Lighting in game may differ; you can sample your own screenshot.</p>
+        <div class="row"><button id="shotBtn" data-i18n="ui.sampleFromScreenshot">Sample from screenshot</button></div>
       </details>
     </section>
   </aside>
 </main>
 
 <dialog id="shotDialog">
-  <h2>Sample a colour from a screenshot</h2>
+  <h2 data-i18n="ui.sampleAColourFromA">Sample a colour from a screenshot</h2>
   <div class="row">
     <input type="file" id="shotFile" accept="image/*">
     <span id="shotTarget" class="hint"></span>
   </div>
   <canvas id="shotCanvas" width="0" height="0"></canvas>
-  <p class="hint">Pick a flower in the collection first, then click a lit petal in the image. The image stays on your device.</p>
+  <p class="hint" data-i18n="ui.pickAFlowerInThe">Pick a flower in the collection first, then click a lit petal in the image. The image stays on your device.</p>
   <div class="row">
-    <span id="shotSwatch" class="chip"></span><span id="shotHex">No sample yet</span>
-    <button id="shotApply" disabled>Use for this flower</button>
-    <button id="shotClose">Close</button>
+    <span id="shotSwatch" class="chip"></span><span id="shotHex" data-i18n="ui.noSampleYet">No sample yet</span>
+    <button id="shotApply" disabled data-i18n="ui.useForThisFlower">Use for this flower</button>
+    <button id="shotClose" data-i18n="ui.close">Close</button>
   </div>
 </dialog>
 <dialog id="look" aria-labelledby="lookTitle">
-  <h2 id="lookTitle">Appearance</h2>
+  <h2 id="lookTitle" data-i18n="ui.appearance">Appearance</h2>
   <div id="presets"></div>
-  <div class="row"><label class="wide" for="themeBg">Own background colour</label><input type="color" id="themeBg"></div>
-  <div class="row"><label class="wide" for="themeAccent">Own accent colour</label><input type="color" id="themeAccent"></div>
-  <form method="dialog" class="row end"><button class="on">Done</button></form>
+  <div class="row"><label class="wide" for="themeBg" data-i18n="ui.ownBackgroundColour">Own background colour</label><input type="color" id="themeBg"></div>
+  <div class="row"><label class="wide" for="themeAccent" data-i18n="ui.ownAccentColour">Own accent colour</label><input type="color" id="themeAccent"></div>
+  <form method="dialog" class="row end"><button class="on" data-i18n="ui.done">Done</button></form>
 </dialog>
 <dialog id="resources" aria-labelledby="resourcesTitle">
-  <h2 id="resourcesTitle">Resources</h2>
-  <p>Bloom Grid is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by HoYoverse / COGNOSPHERE. Petit Planet, its names and game data belong to their owners. No game artwork is included.</p>
-  <p><a href="https://github.com/LeiNiclas/bloom-grid" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>
-  <h2>Sources</h2>
+  <h2 id="resourcesTitle" data-i18n="ui.resources">Resources</h2>
+  <p data-i18n="ui.bloomGridIsAnUnofficial">Bloom Grid is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by HoYoverse / COGNOSPHERE. Petit Planet, its names and game data belong to their owners. No game artwork is included.</p>
+  <p><a href="https://github.com/LeiNiclas/bloom-grid" target="_blank" rel="noopener noreferrer" data-i18n="ui.viewOnGithub">View on GitHub</a></p>
+  <h2 data-i18n="ui.sources">Sources</h2>
   <ul>
-    <li>petit-helper by loneywork, <a href="https://github.com/loneywork/petit-helper" target="_blank" rel="noopener noreferrer">github.com/loneywork/petit-helper</a>: flower names and species, most breeding pairs, sell prices, and the item icons the colours were measured from. Its MIT licence covers the code only; game data and icons belong to HoYoverse.</li>
-    <li>Named by petit-helper as its own sources:
+    <li data-i18n-html="ui.petitHelperByLoneyworkGithub">petit-helper by loneywork, <a href="https://github.com/loneywork/petit-helper" target="_blank" rel="noopener noreferrer">github.com/loneywork/petit-helper</a>: flower names and species, most breeding pairs, sell prices, and the item icons the colours were measured from. Its MIT licence covers the code only; game data and icons belong to HoYoverse.</li>
+    <li><span data-i18n="ui.namedByPetitHelperAs">Named by petit-helper as its own sources:</span>
       <ul>
-        <li>CozyGameData by devilr33f, <a href="https://github.com/devilr33f/CozyGameData" target="_blank" rel="noopener noreferrer">github.com/devilr33f/CozyGameData</a> (game data, no licence granted)</li>
-        <li><a href="https://starcove.wiki" target="_blank" rel="noopener noreferrer">Starcove wiki</a> (item icons)</li>
-        <li><a href="https://miracleparade.com/data/flower-breeding" target="_blank" rel="noopener noreferrer">Miracle Parade</a> (breeding pairs)</li>
+        <li data-i18n-html="ui.cozygamedataByDevilr33fGithubCom">CozyGameData by devilr33f, <a href="https://github.com/devilr33f/CozyGameData" target="_blank" rel="noopener noreferrer">github.com/devilr33f/CozyGameData</a> (game data, no licence granted)</li>
+        <li data-i18n-html="ui.starcoveWikiItemIcons"><a href="https://starcove.wiki" target="_blank" rel="noopener noreferrer">Starcove wiki</a> (item icons)</li>
+        <li data-i18n-html="ui.miracleParadeBreedingPairs"><a href="https://miracleparade.com/data/flower-breeding" target="_blank" rel="noopener noreferrer">Miracle Parade</a> (breeding pairs)</li>
       </ul>
     </li>
-    <li>Community guides: the three Petunia pairs, which give Dawn, Lavender and Sky Blue (Dawn and Lavender are also the parents of Sky Blue). Unconfirmed.</li>
-    <li>Worked out for Bloom Grid: petal colours measured from item icons (which colour counts was judged by eye); rarity tiers derived from the sell price (2, 12, 48, 240 Dough); rarity frame colours estimated; all flower symbols drawn by the app.</li>
+    <li data-i18n="ui.communityGuidesTheThreePetunia">Community guides: the three Petunia pairs, which give Dawn, Lavender and Sky Blue (Dawn and Lavender are also the parents of Sky Blue). Unconfirmed.</li>
+    <li data-i18n="ui.workedOutForBloomGrid">Worked out for Bloom Grid: petal colours measured from item icons (which colour counts was judged by eye); rarity tiers derived from the sell price (2, 12, 48, 240 Dough); rarity frame colours estimated; all flower symbols drawn by the app.</li>
   </ul>
   <details class="more">
-    <summary>Licences</summary>
+    <summary data-i18n="ui.licences">Licences</summary>
         <details class="licence">
         <summary>Nunito font (SIL Open Font License)</summary>
         <p>Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)</p>
@@ -382,40 +382,40 @@
         <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
       </details>
   </details>
-  <form method="dialog" class="row end"><button class="on" autofocus>Done</button></form>
+  <form method="dialog" class="row end"><button class="on" autofocus data-i18n="ui.done">Done</button></form>
 </dialog>
 <dialog id="shortcuts" aria-labelledby="shortcutsTitle">
-  <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
-  <p class="hint">Tool and panel keys are off while a dialog or a text field has the focus. On a Mac, use Cmd instead of Ctrl.</p>
-  <h2>Tools</h2>
+  <h2 id="shortcutsTitle" data-i18n="ui.keyboardShortcuts">Keyboard shortcuts</h2>
+  <p class="hint" data-i18n="ui.toolAndPanelKeysAre">Tool and panel keys are off while a dialog or a text field has the focus. On a Mac, use Cmd instead of Ctrl.</p>
+  <h2 data-i18n="ui.tools">Tools</h2>
   <table class="keys">
-    <tr><td><kbd>I</kbd> <kbd>B</kbd> <kbd>V</kbd> <kbd>E</kbd></td><td>Inspect, Paint, Move, Erase</td></tr>
-    <tr><td><kbd>S</kbd> <kbd>F</kbd> <kbd>P</kbd></td><td>Shape, Fill, Ground</td></tr>
-    <tr><td><kbd>M</kbd> <kbd>G</kbd></td><td>Area, Plant</td></tr>
-    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Show or hide the atlas and the side panel</td></tr>
+    <tr><td><kbd>I</kbd> <kbd>B</kbd> <kbd>V</kbd> <kbd>E</kbd></td><td data-i18n="ui.inspectPaintMoveErase">Inspect, Paint, Move, Erase</td></tr>
+    <tr><td><kbd>S</kbd> <kbd>F</kbd> <kbd>P</kbd></td><td data-i18n="ui.shapeFillGround">Shape, Fill, Ground</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>G</kbd></td><td data-i18n="ui.areaPlant">Area, Plant</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td data-i18n="ui.showOrHideTheAtlas">Show or hide the atlas and the side panel</td></tr>
   </table>
-  <h2>Grid</h2>
-  <p class="hint">These work when the grid has the focus: click it or press Tab to reach it.</p>
+  <h2 data-i18n="ui.grid">Grid</h2>
+  <p class="hint" data-i18n="ui.theseWorkWhenTheGrid">These work when the grid has the focus: click it or press Tab to reach it.</p>
   <table class="keys">
-    <tr><td><kbd>Arrow keys</kbd></td><td>Move the grid cursor</td></tr>
-    <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Use the current tool on the cursor cell</td></tr>
-    <tr><td><kbd>Delete</kbd> or <kbd>Backspace</kbd></td><td>Erase the cell or the selected area (not in Plant mode)</td></tr>
+    <tr><td data-i18n-html="ui.arrowKeys"><kbd>Arrow keys</kbd></td><td data-i18n="ui.moveTheGridCursor">Move the grid cursor</td></tr>
+    <tr><td data-i18n-html="ui.enterOrSpace"><kbd>Enter</kbd> or <kbd>Space</kbd></td><td data-i18n="ui.useTheCurrentToolOn">Use the current tool on the cursor cell</td></tr>
+    <tr><td data-i18n-html="ui.deleteOrBackspace"><kbd>Delete</kbd> or <kbd>Backspace</kbd></td><td data-i18n="ui.eraseTheCellOrThe">Erase the cell or the selected area (not in Plant mode)</td></tr>
   </table>
-  <h2>Editing</h2>
+  <h2 data-i18n="ui.editing">Editing</h2>
   <table class="keys">
-    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy the selected area</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste the copied area</td></tr>
-    <tr><td><kbd>Esc</kbd></td><td>Cancel, or close menus and panels</td></tr>
+    <tr><td data-i18n-html="ui.ctrlZ"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td data-i18n="ui.undo">Undo</td></tr>
+    <tr><td data-i18n-html="ui.ctrlYOrCtrlShift"><kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td data-i18n="ui.redo">Redo</td></tr>
+    <tr><td data-i18n-html="ui.ctrlC"><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td data-i18n="ui.copyTheSelectedArea">Copy the selected area</td></tr>
+    <tr><td data-i18n-html="ui.ctrlV"><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td data-i18n="ui.pasteTheCopiedArea">Paste the copied area</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td data-i18n="ui.cancelOrCloseMenusAnd">Cancel, or close menus and panels</td></tr>
   </table>
-  <h2>Mouse with a key</h2>
+  <h2 data-i18n="ui.mouseWithAKey">Mouse with a key</h2>
   <table class="keys">
-    <tr><td><kbd>Shift</kbd> and drag</td><td>Fill a rectangle (Paint and Ground); keeps a square or circle (Shape)</td></tr>
-    <tr><td><kbd>Alt</kbd> and click</td><td>Pick the flower under the pointer</td></tr>
-    <tr><td>Right-click</td><td>Erase</td></tr>
+    <tr><td data-i18n-html="ui.shiftAndDrag"><kbd>Shift</kbd> and drag</td><td data-i18n="ui.fillARectanglePaintAnd">Fill a rectangle (Paint and Ground); keeps a square or circle (Shape)</td></tr>
+    <tr><td data-i18n-html="ui.altAndClick"><kbd>Alt</kbd> and click</td><td data-i18n="ui.pickTheFlowerUnderThe">Pick the flower under the pointer</td></tr>
+    <tr><td data-i18n="ui.rightClick">Right-click</td><td data-i18n="ui.erase">Erase</td></tr>
   </table>
-  <form method="dialog" class="row end"><button class="on" autofocus>Done</button></form>
+  <form method="dialog" class="row end"><button class="on" autofocus data-i18n="ui.done">Done</button></form>
 </dialog>
 <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
   <div id="tourSpot"></div>
@@ -424,10 +424,10 @@
     <h2 id="tourTitle"></h2>
     <p id="tourText"></p>
     <div class="row">
-      <button id="tourSkip" class="quiet">Skip</button>
+      <button id="tourSkip" class="quiet" data-i18n="ui.skip">Skip</button>
       <span class="wide"></span>
-      <button id="tourBack">Back</button>
-      <button id="tourNext" class="on">Next</button>
+      <button id="tourBack" data-i18n="ui.back">Back</button>
+      <button id="tourNext" class="on" data-i18n="ui.next">Next</button>
     </div>
   </div>
 </dialog>
@@ -437,7 +437,7 @@
   <form method="dialog">
     <p id="askText"></p>
     <div class="row"><input id="askInput" type="text" maxlength="60" class="wide" aria-labelledby="askText"></div>
-    <div class="row end"><button value="cancel">Cancel</button><button value="ok" class="on">OK</button></div>
+    <div class="row end"><button value="cancel" data-i18n="ui.cancel">Cancel</button><button value="ok" class="on" data-i18n="ui.ok">OK</button></div>
   </form>
 </dialog>
 <script type="module" src="/src/main.js"></script>

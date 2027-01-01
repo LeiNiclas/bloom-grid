@@ -4,6 +4,7 @@ import { save, state } from '../core/state.js';
 import { ui } from '../core/ui.js';
 import { renderAll } from '../ui/toolbar.js';
 import { BY_ID } from '../data/flowers.js';
+import { t } from '../core/i18n.js';
 
 export const shot = $('shotCanvas'), shotCtx = shot.getContext('2d', { willReadFrequently: true });
 export let sample = null;
@@ -21,7 +22,7 @@ export function initSampler() {
       shotCtx.drawImage(img, 0, 0, shot.width, shot.height);
       URL.revokeObjectURL(url);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); toast('This image could not be read.'); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t('shot.unreadable')); };
     img.src = url;
   };
   shot.onclick = e => {
@@ -38,7 +39,7 @@ export function initSampler() {
   $('shotApply').onclick = () => {
     state.colors[ui.selected] = sample;
     save(); renderAll();
-    toast(`${BY_ID.get(ui.selected).name} now uses ${sample}.`);
+    toast(t('shot.applied', { name: BY_ID.get(ui.selected).name, color: sample }));
     $('shotDialog').close();
   };
 }

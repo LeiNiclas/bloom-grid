@@ -10,6 +10,7 @@ import { closeInspect } from '../features/inspect.js';
 import { pickFlower, setOwned } from './collection.js';
 import { gem, rarityTag } from './icons.js';
 import { closeSheet } from './layout.js';
+import { t } from '../core/i18n.js';
 
 let filter = 'all';
 
@@ -19,47 +20,47 @@ const matches = ([a, b, child]) => filter === 'all' || (!isOwned(child) && (filt
 
 /* Put both parents next to each other with the same placing mode that paste uses. */
 function placePair(a, b) {
-  startPaste({ w: 2, h: 1, cells: { '0,0': a, '1,0': b }, paths: [], water: [], label: `Place ${color(a)} + ${color(b)}` });
+  startPaste({ w: 2, h: 1, cells: { '0,0': a, '1,0': b }, paths: [], water: [], label: t('breed.placePair', { a: color(a), b: color(b) }) });
 }
 
 function flower(id) {
   const f = BY_ID.get(id);
-  const button = el('button', { className: 'bloom ' + (isOwned(id) ? 'have' : 'lack'), title: f.name + (isOwned(id) ? '' : ' (unowned)') },
+  const button = el('button', { className: 'bloom ' + (isOwned(id) ? 'have' : 'lack'), title: f.name + (isOwned(id) ? '' : t('common.unownedMark')) },
     gem(id), el('span', { textContent: f.color }), rarityTag(id));
   button.onclick = () => { closeInspect(); pickFlower(id); if (phone.matches) closeSheet(); };
   return button;
 }
 
 function status([a, b, child]) {
-  if (isOwned(child)) return ['done', 'You have it'];
+  if (isOwned(child)) return ['done', t('breed.haveIt')];
   const lacking = [...new Set([a, b])].filter(id => !isOwned(id));
-  return lacking.length ? ['todo', 'Need first: ' + lacking.map(color).join(', ')] : ['ready', 'Ready: you have both parents'];
+  return lacking.length ? ['todo', t('breed.needFirst', { list: lacking.map(color).join(', ') })] : ['ready', t('breed.ready')];
 }
 
 function pathView(child) {
   const { steps, base } = breedingPath(child, isOwned);
   /* A single cross is already what the card shows. */
   if (isOwned(child) || steps.length < 2) return null;
-  const items = steps.map(s => el('li', { textContent: `${color(s.a)} + ${color(s.b)} = ${color(s.child)}` }));
-  const get = base.length ? el('p', { textContent: 'Get first: ' + base.map(color).join(', ') }) : '';
+  const items = steps.map(s => el('li', { textContent: t('breed.cross', { a: color(s.a), b: color(s.b), child: color(s.child) }) }));
+  const get = base.length ? el('p', { textContent: t('breed.getFirst', { list: base.map(color).join(', ') }) }) : '';
   const box = el('details', { className: 'path', open: ui.openPaths.has(child) },
-    el('summary', { textContent: `All ${steps.length} crosses from where you are` }), get, el('ol', {}, ...items));
+    el('summary', { textContent: t('breed.allCrosses', { n: steps.length }) }), get, el('ol', {}, ...items));
   box.ontoggle = () => box.open ? ui.openPaths.add(child) : ui.openPaths.delete(child);
   return box;
 }
 
 function card(recipe) {
   const [a, b, child] = recipe, [kind, text] = status(recipe);
-  const place = el('button', { textContent: 'Place pair', title: 'Put both parents side by side on the grid' });
+  const place = el('button', { textContent: t('breed.place'), title: t('breed.placeTitle') });
   place.onclick = () => placePair(a, b);
-  const have = el('button', { className: 'own ' + (isOwned(child) ? 'yes' : 'no'), textContent: isOwned(child) ? 'Owned' : 'Mark owned' });
+  const have = el('button', { className: 'own ' + (isOwned(child) ? 'yes' : 'no'), textContent: isOwned(child) ? t('common.owned') : t('common.markOwned') });
   have.setAttribute('aria-pressed', isOwned(child));
-  have.setAttribute('aria-label', 'Owned: ' + BY_ID.get(child).name);
+  have.setAttribute('aria-label', t('breed.ownedName', { name: BY_ID.get(child).name }));
   have.onclick = () => setOwned([child], !isOwned(child));
-  have.title = isOwned(child) ? 'You have this colour' : 'Mark as owned';
+  have.title = isOwned(child) ? t('breed.youHaveColour') : t('common.markAsOwned');
   const node = el('div', { className: 'cross ' + kind },
     el('div', { className: 'formula' }, flower(a), el('i', { textContent: '+' }), flower(b), el('i', { textContent: '=' }), flower(child)),
-    el('div', { className: 'cross-foot' }, el('div', { className: 'status', textContent: text + (UNCONFIRMED.has(child) ? ' - unconfirmed pair' : '') }), have, place),
+    el('div', { className: 'cross-foot' }, el('div', { className: 'status', textContent: text + (UNCONFIRMED.has(child) ? t('breed.unconfirmed') : '') }), have, place),
     pathView(child) || '');
   node.dataset.child = child;
   return node;
@@ -73,12 +74,12 @@ export function renderBreeding() {
     if (!shown.length) continue;
     const children = [...new Set(all.map(r => r[2]))];
     nodes.push(el('div', { className: 'species' }, el('b', { textContent: name }),
-      el('span', { textContent: `${children.filter(isOwned).length}/${children.length} bred` })));
-    nodes.push(el('p', { className: 'hint base', textContent: 'Base colours: ' + (SHOP_SPECIES.has(name) ? 'seed shop' : 'Starsea Islets') }));
+      el('span', { textContent: t('breed.bred', { have: children.filter(isOwned).length, total: children.length }) })));
+    nodes.push(el('p', { className: 'hint base', textContent: t('breed.baseColours', { source: SHOP_SPECIES.has(name) ? t('breed.seedShop') : t('breed.islets') }) }));
     nodes.push(...shown.map(card));
   }
   if (!nodes.length) nodes.push(el('p', { className: 'hint', textContent: filter === 'ready'
-    ? 'Nothing is ready to breed. Mark the flowers you have as owned.' : 'You have every bred colour here.' }));
+    ? t('breed.nothingReady') : t('breed.everyColour') }));
   $('breedList').replaceChildren(...nodes);
 }
 
@@ -93,12 +94,12 @@ export function renderGridNeeds(ids) {
     return;
   }
   const name = id => BY_ID.get(id).name, { steps, base } = gridPath(missing, isOwned);
-  const items = steps.map(s => el('li', { textContent: `${name(s.a)} + ${name(s.b)} = ${name(s.child)}` + (UNCONFIRMED.has(s.child) ? ' - unconfirmed pair' : '') }));
+  const items = steps.map(s => el('li', { textContent: t('breed.cross', { a: name(s.a), b: name(s.b), child: name(s.child) }) + (UNCONFIRMED.has(s.child) ? t('breed.unconfirmed') : '') }));
   box.hidden = false;
   box.replaceChildren(
-    el('div', { className: 'species' }, el('b', { textContent: 'Missing for this grid' }), el('span', { textContent: `${missing.length} colour${missing.length > 1 ? 's' : ''}` })),
-    base.length ? el('p', { className: 'hint base', textContent: 'Get first: ' + base.map(name).join(', ') }) : '',
-    steps.length ? el('details', { className: 'path', open: true }, el('summary', { textContent: `${steps.length} cross${steps.length > 1 ? 'es' : ''} to get them, in this order` }), el('ol', {}, ...items)) : '');
+    el('div', { className: 'species' }, el('b', { textContent: t('breed.missing') }), el('span', { textContent: t('breed.colourCount', { n: missing.length }) })),
+    base.length ? el('p', { className: 'hint base', textContent: t('breed.getFirst', { list: base.map(name).join(', ') }) }) : '',
+    steps.length ? el('details', { className: 'path', open: true }, el('summary', { textContent: t('breed.crossesInOrder', { n: steps.length }) }), el('ol', {}, ...items)) : '');
 }
 
 export function initBreeding() {

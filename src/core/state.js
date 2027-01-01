@@ -6,18 +6,19 @@ import { ui } from './ui.js';
 import { GROUNDS } from './ground.js';
 import { glyphCache } from '../ui/collection.js';
 import { renderAll } from '../ui/toolbar.js';
+import { t } from './i18n.js';
 
 export const STORAGE_KEY = 'bloomGrid.v1';
 export const MAX_SIDE = 64;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const newArrangement = (name, w = 16, h = 12) => ({ id: uid(), name, w, h, cells: {}, paths: [], water: [], planted: {} });
 export const defaultState = () => {
-  const arr = newArrangement('My garden');
+  const arr = newArrangement(t('state.myGarden'));
   return { version: 1, owned: [], colors: {}, arrangements: [arr], current: arr.id };
 };
 /* Accepts untrusted data (storage or import) and returns a clean state, or throws. */
 export function sanitize(raw) {
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.arrangements)) throw new Error('Not a Bloom Grid file');
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.arrangements)) throw new Error(t('state.notAFile'));
   const clampSide = v => Math.min(MAX_SIDE, Math.max(1, Math.round(Number(v)) || 1));
   const validKey = (key, w, h) => {
     const m = /^(\d+),(\d+)$/.exec(key);
@@ -35,9 +36,9 @@ export function sanitize(raw) {
     const paths = keys(a.paths), water = keys(a.water).filter(k => !paths.includes(k));
     const planted = {};
     for (const [key, what] of Object.entries(a.planted || {})) if (validKey(key, w, h) && (Object.hasOwn(GROUNDS, what) || BY_ID.has(what))) planted[key] = what;
-    return { id, name: String(a.name || 'Arrangement ' + (i + 1)).slice(0, 60), w, h, cells, paths, water, planted };
+    return { id, name: String(a.name || t('state.arrangementN', { n: i + 1 })).slice(0, 60), w, h, cells, paths, water, planted };
   });
-  if (!arrangements.length) throw new Error('File contains no arrangements');
+  if (!arrangements.length) throw new Error(t('state.noArrangements'));
   const colors = {};
   for (const [fid, hex] of Object.entries(raw.colors || {})) if (BY_ID.has(fid) && /^#[0-9a-f]{6}$/i.test(hex)) colors[fid] = hex.toUpperCase();
   return {
@@ -61,7 +62,7 @@ export function load() {
   catch (e) {
     /* Keep the unreadable save so it is not silently overwritten. */
     try { localStorage.setItem(STORAGE_KEY + '.broken', text); } catch (_) { /* storage full */ }
-    loadProblem = 'Saved data could not be read. A backup was kept and a new garden started.';
+    loadProblem = t('state.broken');
     return defaultState();
   }
 }
@@ -71,7 +72,7 @@ export const arr = () => state.arrangements.find(a => a.id === state.current);
 export let saveTimer = 0;
 export function save() {
   state.owned = [...owned];
-  $('saveState').textContent = 'Saving...';
+  $('saveState').textContent = t('save.saving');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, 250);
 }
@@ -80,10 +81,10 @@ export function flushSave() {
   saveTimer = 0;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    $('saveState').textContent = 'Saved';
+    $('saveState').textContent = t('save.saved');
     document.dispatchEvent(new Event('bloomgrid:saved'));
   } catch (e) {
-    $('saveState').textContent = 'Not saved!';
+    $('saveState').textContent = t('save.failed');
     $('saveState').style.color = 'var(--danger)';
   }
 }

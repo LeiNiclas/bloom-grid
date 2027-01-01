@@ -7,6 +7,7 @@ import { BY_ID, FLOWERS } from '../data/flowers.js';
 import { drawBoard, drawFlowerCell } from '../grid/draw.js';
 import { toast } from '../ui/dialogs.js';
 import { markAllExported } from '../ui/backup.js';
+import { t } from '../core/i18n.js';
 
 export function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -62,7 +63,7 @@ export function renderPNG() {
     const top = pad + head + a.h * s + 24;
     g.fillStyle = theme.muted;
     g.font = '12px system-ui, sans-serif';
-    g.fillText('Solid tile: owned. Pale symbol with dashed border: not owned.', pad, top);
+    g.fillText(t('png.legend'), pad, top);
     ids.forEach((id, i) => {
       const x = pad + (i % cols) * colW, y = top + 18 + Math.floor(i / cols) * rowH;
       drawFlowerCell(g, BY_ID.get(id), x, y, 26);
@@ -83,12 +84,12 @@ export function initIo() {
     e.target.value = '';
     if (!file) return;
     try {
-      if (file.size > 5e6) throw new Error('File is too large');
+      if (file.size > 5e6) throw new Error(t('import.tooLarge'));
       const n = importData(JSON.parse(await file.text()));
-      toast(`Imported ${n} garden(s). Existing ones were kept.`);
+      toast(t('import.done', { n }));
     } catch (err) {
-      toast('Import failed: ' + err.message);
+      toast(t('import.failed', { reason: err.message }));
     }
   };
-  $('exportPng').onclick = () => renderPNG().toBlob(blob => blob ? download(blob, fileName(arr().name) + '.png') : toast('PNG export failed.'), 'image/png');
+  $('exportPng').onclick = () => renderPNG().toBlob(blob => blob ? download(blob, fileName(arr().name) + '.png') : toast(t('png.failed')), 'image/png');
 }

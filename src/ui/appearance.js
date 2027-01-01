@@ -1,5 +1,6 @@
 /* The "Appearance" dialog and putting the chosen theme on the page. */
 import { PRESETS, theme, useTheme } from '../colour/theme.js';
+import { t } from '../core/i18n.js';
 import { $, el } from '../core/dom.js';
 import { glyphCache } from './collection.js';
 import { closeSheet } from './layout.js';
@@ -46,7 +47,7 @@ export function initAppearance() {
     const swatch = el('span', { className: 'swatch' }, el('i'));
     swatch.style.background = preset.tokens.bg;
     swatch.firstChild.style.background = preset.tokens.accent;
-    const button = el('button', {}, swatch, preset.label);
+    const button = el('button', {}, swatch, t(`theme.${id}`));
     button.dataset.theme = id;
     button.onclick = () => setTheme(id);
     return button;

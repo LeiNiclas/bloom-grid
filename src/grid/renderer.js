@@ -18,6 +18,7 @@ import { breedingPairs, drawFlowerCell, drawGroundCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
 import { regionAt } from '../core/region.js';
 import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
+import { t } from '../core/i18n.js';
 
 export const AXIS = 18;
 const TILE = 8;
@@ -308,7 +309,7 @@ export function renderGrid() {
   renderAreaBar();
   renderEmptyHint(a);
   $('pasteBar').hidden = !ui.pasting;
-  if (ui.pasting) $('pasteBar').firstElementChild.textContent = `${ui.stamp.label || `Paste ${ui.stamp.w}x${ui.stamp.h}`}: tap the ${ui.stamp.label ? 'left' : 'top left'} cell`;
+  if (ui.pasting) $('pasteBar').firstElementChild.textContent = ui.stamp.label ? t('paste.barPair', { label: ui.stamp.label }) : t('paste.bar', { w: ui.stamp.w, h: ui.stamp.h });
   renderPlantBar();
 }
 
@@ -324,7 +325,7 @@ export function initRenderer() {
 function renderEmptyHint(a) {
   const show = !Object.keys(a.cells).length && !groundCells(a).length && !ui.drag && !ui.pasting;
   $('emptyHint').hidden = !show;
-  if (show) $('emptyHint').textContent = `Pick a flower, then ${coarse.matches ? 'tap' : 'click'} the grid`;
+  if (show) $('emptyHint').textContent = t(coarse.matches ? 'empty.tap' : 'empty.click');
 }
 
 export function renderAreaBar() {
@@ -339,9 +340,9 @@ export function showCallout(c, x, y) {
   const a = arr(), id = a.cells[cellKey(c)], chip = box.firstElementChild;
   chip.hidden = !id;
   if (id) chip.style.backgroundColor = colorOf(BY_ID.get(id));
-  const what = id ? BY_ID.get(id).name + (owned.has(id) ? '' : ' (unowned)') : GROUNDS[groundAt(a, cellKey(c))]?.label || 'Empty';
+  const what = id ? BY_ID.get(id).name + (owned.has(id) ? '' : t('common.unownedMark')) : GROUNDS[groundAt(a, cellKey(c))]?.label || t('cell.emptyShort');
   const done = ui.tool === 'plant' && a.planted[cellKey(c)] && a.planted[cellKey(c)] === contentAt(a, cellKey(c));
-  box.lastElementChild.textContent = `${what}  ${c.x + 1},${c.y + 1}${done ? '  planted' : ''}`;
+  box.lastElementChild.textContent = `${what}  ${c.x + 1},${c.y + 1}${done ? '  ' + t('cell.planted') : ''}`;
   if (id) box.lastElementChild.textContent += `  ${RARITIES[BY_ID.get(id).rarity]}`;
   if (ui.drag && ui.drag.kind === 'shape') {
     const { r } = shapeAt(ui.drag);

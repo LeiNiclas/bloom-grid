@@ -5,6 +5,7 @@ import { $ } from '../core/dom.js';
 import { renderTally } from '../ui/organiser.js';
 import { renderPlantPanel } from '../ui/plant-panel.js';
 import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
+import { t } from '../core/i18n.js';
 
 export const contentAt = (a, key) => a.cells[key] || groundAt(a, key);
 /* A mark belongs to what was planted there, so changing the plan never carries it over. */
@@ -27,6 +28,6 @@ export function renderPlantBar() {
   renderPlantPanel(show);
   if (!show) return;
   const { done, total } = progress();
-  $('plantBar').firstElementChild.textContent = total ? (done === total ? `All ${total} planted` : `Planted ${done} of ${total}`) : 'Nothing to plant yet';
+  $('plantBar').firstElementChild.textContent = total ? (done === total ? t('plant.all', { n: total }) : t('plant.progress', { done, total })) : t('plant.nothing');
 }
 export function planted() { save(); renderGrid(); renderTally(); }

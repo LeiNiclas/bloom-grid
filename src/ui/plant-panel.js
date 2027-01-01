@@ -6,6 +6,7 @@ import { BY_ID, FLOWERS } from '../data/flowers.js';
 import { renderGrid } from '../grid/renderer.js';
 import { gem } from './icons.js';
 import { GROUNDS } from '../core/ground.js';
+import { t } from '../core/i18n.js';
 
 let shown = '';
 
@@ -25,11 +26,11 @@ export function renderPlantPanel(show) {
 
   const flowers = FLOWERS.filter(f => left.has(f.id));
   const total = [...left.values()].reduce((sum, n) => sum + n, 0);
-  $('plantToggle').textContent = total ? `Still to plant: ${total}` : 'Nothing left to plant';
+  $('plantToggle').textContent = total ? t('plant.left', { n: total }) : t('plant.nothingLeft');
   $('plantToggle').setAttribute('aria-expanded', open);
   panel.classList.toggle('open', open);
   const rows = flowers.map(f => {
-    const row = el('button', { className: 'left-row' + (ui.highlight === f.id ? ' on-grid' : ''), title: 'Show on the grid' },
+    const row = el('button', { className: 'left-row' + (ui.highlight === f.id ? ' on-grid' : ''), title: t('plant.show') },
       gem(f.id, 'small'), el('span', { textContent: f.name }), el('b', { textContent: left.get(f.id) }));
     row.onclick = () => { ui.highlight = ui.highlight === f.id ? null : f.id; renderGrid(); };
     return row;

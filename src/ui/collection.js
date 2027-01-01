@@ -14,6 +14,7 @@ import { renderAll, setTool } from './toolbar.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs, savePrefs } from './shell.js';
 import { GROUNDS } from '../core/ground.js';
+import { t } from '../core/i18n.js';
 
 export const glyphCache = new Map();
 export function glyphURL(f) {
@@ -68,7 +69,7 @@ export function renderList() {
       fold.dataset.group = name;
       fold.setAttribute('aria-expanded', !folded);
       fold.onclick = () => toggleGroup(by, name);
-      const toggle = el('button', { textContent: 'Tick', title: 'Tick or untick this group for the organiser' });
+      const toggle = el('button', { textContent: t('atlas.tick'), title: t('atlas.tickGroup') });
       toggle.onclick = () => {
         const every = all.every(x => ui.picked.has(x.id));
         all.forEach(x => every ? ui.picked.delete(x.id) : ui.picked.add(x.id));
@@ -78,8 +79,8 @@ export function renderList() {
       nodes.push(el('div', { className: 'species' }, fold, el('span', { textContent: `${have}/${all.length}` }), toggle));
     }
     if (folded) continue;
-    const tick = el('input', { type: 'checkbox', checked: ui.picked.has(f.id), title: 'Include in colour organiser' });
-    tick.setAttribute('aria-label', 'Tick ' + f.name);
+    const tick = el('input', { type: 'checkbox', checked: ui.picked.has(f.id), title: t('atlas.include') });
+    tick.setAttribute('aria-label', t('atlas.tickName', { name: f.name }));
     tick.onclick = e => e.stopPropagation();
     tick.onchange = () => {
       tick.checked ? ui.picked.add(f.id) : ui.picked.delete(f.id);
@@ -87,13 +88,13 @@ export function renderList() {
       renderOrganiser();
     };
     const has = owned.has(f.id);
-    const own = el('button', { className: 'own ' + (has ? 'yes' : 'no') + (justOwned.has(f.id) ? ' just' : ''), textContent: has ? 'Owned' : 'Unowned' });
+    const own = el('button', { className: 'own ' + (has ? 'yes' : 'no') + (justOwned.has(f.id) ? ' just' : ''), textContent: has ? t('common.owned') : t('common.unowned') });
     own.setAttribute('aria-pressed', has);
     own.onclick = e => { e.stopPropagation(); setOwned([f.id], !has); };
     const row = el('div', { className: 'flower' + (ui.brush === f.id ? ' brush' : ''), draggable: !coarse.matches },
       tick,
       gem(f.id),
-      el('div', { className: 'name' }, by === 'species' ? f.color : f.name,el('small', {}, rarityTag(f.id), state.colors[f.id] ? ' custom colour' : '')),
+      el('div', { className: 'name' }, by === 'species' ? f.color : f.name,el('small', {}, rarityTag(f.id), state.colors[f.id] ? t('atlas.customColour') : '')),
       own);
     row.dataset.id = f.id;
     row.title = `${f.name} ${colorOf(f)}`;
@@ -101,12 +102,12 @@ export function renderList() {
     row.ondragstart = e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'copy'; };
     nodes.push(row);
   }
-  if (!nodes.length) nodes.push(el('p', { className: 'hint pad', textContent: 'No flower matches this filter.' }));
+  if (!nodes.length) nodes.push(el('p', { className: 'hint pad', textContent: t('atlas.noMatch') }));
   list.replaceChildren(...nodes);
   list.scrollTop = top;
   $('filterToggle').classList.toggle('active', Boolean($('filterSpecies').value) || $('filterOwned').value !== 'all');
   justOwned.clear();
-  $('ownedCount').textContent = `${owned.size} of ${FLOWERS.length} owned`;
+  $('ownedCount').textContent = t('atlas.ownedCount', { owned: owned.size, total: FLOWERS.length });
 }
 /* Tick boxes for the gradient only show while they are being used. */
 export function setPicking(on) {
@@ -132,30 +133,30 @@ export function renderBrushChip() {
   const f = BY_ID.get(ui.brush), chip = $('brushChip');
   /* The chip shows what a Shape or Fill would place. */
   const material = ui.tool === 'fill' ? ui.fillWith : ui.material;
-  const ground = material === 'erase' ? { label: 'Erase' } : GROUNDS[material];
+  const ground = material === 'erase' ? { label: t('common.erase') } : GROUNDS[material];
   chip.querySelector('img').hidden = Boolean(ground);
   if (ground) {
     chip.querySelector('.gem').className = 'gem ground-swatch ' + material;
     chip.title = chip.querySelector('.label').textContent = ground.label;
-    chip.setAttribute('aria-label', (material === 'erase' ? 'Erasing' : 'Placing ' + ground.label.toLowerCase()) + ', open the collection');
+    chip.setAttribute('aria-label', material === 'erase' ? t('chip.erasing') : t('chip.placing', { what: t('cell.' + material) }));
     return;
   }
   chip.querySelector('img').src = glyphURL(f);
   chip.querySelector('.gem').className = 'gem q' + f.rarity + (owned.has(f.id) ? '' : ' unowned');
-  chip.title = `${f.name} - ${RARITIES[f.rarity]}${owned.has(f.id) ? '' : ' (unowned)'}`;
-  chip.setAttribute('aria-label', 'Current flower: ' + chip.title + ', open the collection');
+  chip.title = `${f.name} - ${RARITIES[f.rarity]}${owned.has(f.id) ? '' : t('common.unownedMark')}`;
+  chip.setAttribute('aria-label', t('chip.current', { name: chip.title }));
   chip.querySelector('.label').textContent = f.name;
 }
 let chainOpen = false;
 export function renderDetail() {
   const f = BY_ID.get(ui.selected), has = owned.has(f.id);
-  const own = el('button', { textContent: has ? 'Owned' : 'Unowned', className: 'own ' + (has ? 'yes' : 'no'), title: has ? 'Owned - tap to unmark' : 'Mark as owned' });
+  const own = el('button', { textContent: has ? t('common.owned') : t('common.unowned'), className: 'own ' + (has ? 'yes' : 'no'), title: has ? t('detail.unmark') : t('common.markAsOwned') });
   own.setAttribute('aria-pressed', has);
   own.onclick = () => setOwned([f.id], !has);
-  const color = el('input', { type: 'color', value: colorOf(f).toLowerCase(), title: 'Adjust colour ' + colorOf(f) });
-  color.setAttribute('aria-label', 'Colour of ' + f.name);
+  const color = el('input', { type: 'color', value: colorOf(f).toLowerCase(), title: t('detail.adjustColour', { color: colorOf(f) }) });
+  color.setAttribute('aria-label', t('detail.colourOf', { name: f.name }));
   color.onchange = () => { state.colors[f.id] = color.value.toUpperCase(); save(); renderAll(); };
-  const reset = el('button', { textContent: 'Reset colour', className: 'quiet reset-colour', hidden: !state.colors[f.id] });
+  const reset = el('button', { textContent: t('detail.resetColour'), className: 'quiet reset-colour', hidden: !state.colors[f.id] });
   reset.onclick = () => { delete state.colors[f.id]; save(); renderAll(); };
   /* The breeding chain is long, so here it stays folded until asked for. */
   const recipe = recipeNodes(f.id).map(node => {
@@ -168,5 +169,5 @@ export function renderDetail() {
   $('detail').replaceChildren(
     el('div', { className: 'detail-head' }, gem(f.id, 'big'), el('div', {}, el('b', { textContent: f.name }), el('div', { className: 'hint' }, rarityTag(f.id))), color, own),
     reset, ...recipe);
-  $('shotTarget').textContent = 'Target: ' + f.name;
+  $('shotTarget').textContent = t('detail.target', { name: f.name });
 }

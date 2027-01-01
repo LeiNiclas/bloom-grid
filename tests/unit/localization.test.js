@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const root = new URL('../../', import.meta.url);
+const read = path => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n');
+const en = JSON.parse(read('src/localization/en.json'));
+const decode = s => s.replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"');
+
+test('the English markup says the same as en.json', () => {
+  const html = read('index.html');
+  for (const [, tag, key, inner] of html.matchAll(/<(\w+)\b[^<>]*\sdata-i18n="([^"]+)"[^<>]*>(.*?)<\/\1>/gs)) {
+    assert.equal(decode(inner.trim()), en[key], `${tag} ${key}`);
+  }
+  for (const [, tag, key, inner] of html.matchAll(/<(\w+)\b[^<>]*\sdata-i18n-html="([^"]+)"[^<>]*>(.*?)<\/\1>/gs)) {
+    assert.equal(inner, en[key], `${tag} ${key}`);
+  }
+  for (const [tag] of html.matchAll(/<\w+\b[^<>]*data-i18n-(title|label|placeholder)[^<>]*>/g)) {
+    for (const [marker, attribute] of [['title', 'title'], ['label', 'aria-label'], ['placeholder', 'placeholder']]) {
+      const key = tag.match(new RegExp(`data-i18n-${marker}="([^"]+)"`))?.[1];
+      if (key) assert.equal(decode(tag.match(new RegExp(`\\s${attribute}="([^"]*)"`))[1]), en[key], key);
+    }
+  }
+});
+
+test('every key used in the code or the markup has an English text', () => {
+  const files = readdirSync(new URL('src', root), { recursive: true }).filter(f => f.endsWith('.js'));
+  const used = [...read('index.html').matchAll(/data-i18n(?:-\w+)?="([^"]+)"/g)].map(m => m[1]);
+  for (const f of files) used.push(...[...read('src/' + f.replaceAll('\\', '/')).matchAll(/\bt\('([\w.]+)'[,)]/g)].map(m => m[1]));
+  assert.deepEqual(used.filter(key => !(key in en)), []);
+});

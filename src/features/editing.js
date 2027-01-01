@@ -11,6 +11,7 @@ import { openSheet } from '../ui/layout.js';
 import { GROUNDS } from '../core/ground.js';
 import { cellOf, regionAt } from '../core/region.js';
 import { showPanel } from '../ui/shell.js';
+import { t } from '../core/i18n.js';
 
 const drop = (list, key) => { const i = list.indexOf(key); if (i >= 0) list.splice(i, 1); };
 /* Put a flower (by id), 'path' or 'water' into a cell, replacing whatever is there. */
@@ -46,7 +47,7 @@ export function fillAt(c) {
   } else {
     const what = fillValue();
     const changed = edit(a => keys.forEach(key => what === 'erase' ? eraseAt(a, cellOf(key)) : setContent(a, cellOf(key), what)));
-    if (changed && phone.matches && keys.size > 1) toast(`${what === 'erase' ? 'Erased' : 'Filled'} ${keys.size} cells.`, 'Undo', () => step('undo', 'redo'));
+    if (changed && phone.matches && keys.size > 1) toast(t(what === 'erase' ? 'edit.erased' : 'edit.filled', { n: keys.size }), t('common.undo'), () => step('undo', 'redo'));
   }
   renderOrganiser(); renderGrid();
 }
@@ -152,7 +153,7 @@ export function abortStroke() {
 export function moveItems(items, block, dx, dy) {
   const a = arr();
   const targets = items.map(([k, id]) => { const [x, y] = k.split(',').map(Number); return { from: k, x: x + dx, y: y + dy, id }; });
-  if (targets.some(t => t.x < 0 || t.y < 0 || t.x >= a.w || t.y >= a.h)) return toast('Cannot move outside the grid.');
+  if (targets.some(t => t.x < 0 || t.y < 0 || t.x >= a.w || t.y >= a.h)) return toast(t('edit.outside'));
   if (!dx && !dy) return;
   edit(() => {
     /* A single flower dropped on another one swaps places with it. */
@@ -197,6 +198,6 @@ export function tapMove(c) {
   if (!items.length) return;
   ui.lifted = { from: c, items, block };
   selectFlowerOf(c, items);
-  toast('Picked up. Tap the destination.');
+  toast(t('edit.pickedUp'));
   renderGrid();
 }

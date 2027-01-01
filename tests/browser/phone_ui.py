@@ -1,5 +1,6 @@
 """Compact controls on phones."""
 from config import APP
+import helpers  # noqa: F401
 from playwright.sync_api import sync_playwright
 u=APP
 fails=[]; errs=[]

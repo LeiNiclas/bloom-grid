@@ -6,8 +6,8 @@ import { $, el } from '../core/dom.js';
 import { state } from '../core/state.js';
 import { BACKUP_DAYS, backupDue } from '../core/backup.js';
 import { prefs, savePrefs } from './shell.js';
+import { t } from '../core/i18n.js';
 
-const LABEL = 'Backup reminder';
 let dots = [];
 
 /* Both Garden menu buttons: the phone one in the header and the desktop one in the menu itself. */
@@ -15,11 +15,11 @@ const menuButtons = () => [$('menuBtn'), document.querySelector('#mainMenu .drop
 
 export function initBackup() {
   if (!prefs.backup.firstRun) { prefs.backup.firstRun = Date.now(); savePrefs(); }
-  $('backupNote').textContent = `No backup for ${BACKUP_DAYS} days`;
+  $('backupNote').textContent = t('backup.note', { n: BACKUP_DAYS });
   /* Added here, not in the HTML: the icon setup clears the children of data-icon buttons. */
   for (const b of menuButtons()) {
     const dot = el('span', { className: 'backup-dot', role: 'img', hidden: true });
-    dot.setAttribute('aria-label', LABEL);
+    dot.setAttribute('aria-label', t('backup.label'));
     b.append(dot);
     dots.push(dot);
   }
@@ -37,6 +37,6 @@ export function markAllExported() {
 function refreshBackup() {
   const due = backupDue(state, prefs.backup, Date.now());
   for (const dot of dots) dot.hidden = !due;
-  for (const b of menuButtons()) b.setAttribute('aria-label', due ? `Garden menu, ${LABEL.toLowerCase()}` : 'Garden menu');
+  for (const b of menuButtons()) b.setAttribute('aria-label', t(due ? 'backup.menuDue' : 'backup.menu'));
   $('backupNote').hidden = !due;
 }

@@ -1,4 +1,5 @@
 import './styles/app.css';
+import { t, translateDocument } from './core/i18n.js';
 import { fillBlendSelects, initOrganiser } from './ui/organiser.js';
 import { initToolbar, renderAll, setTool, zoomToFit } from './ui/toolbar.js';
 import { arrangeControls, initLayout } from './ui/layout.js';
@@ -22,6 +23,8 @@ import { initBackup } from './ui/backup.js';
 import { initSampler } from './features/sampler.js';
 
 
+/* Before the icons: they move a button's text into its label. */
+translateDocument();
 initSvgIcons();
 initState();
 initRenderer();
@@ -50,8 +53,8 @@ requestAnimationFrame(() => {
   /* Not in the test build, where it would cover the app in every test. */
   if (import.meta.env.MODE !== 'test' && firstVisit && !prefs.tourSeen) startTour();
 });
-if (!storageWorks) Object.assign($('saveState'), { textContent: 'No storage!', style: 'color: var(--danger)' });
-if (!storageWorks) toast('This browser blocks local storage. Use Export JSON to keep your work.');
+if (!storageWorks) Object.assign($('saveState'), { textContent: t('save.noStorage'), style: 'color: var(--danger)' });
+if (!storageWorks) toast(t('save.blocked'));
 else if (loadProblem) toast(loadProblem);
 
 if (import.meta.env.MODE === 'test') import('./test-hooks.js');

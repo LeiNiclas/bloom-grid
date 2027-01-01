@@ -10,6 +10,7 @@ import { closeSheet } from '../ui/layout.js';
 import { renderOrganiser } from '../ui/organiser.js';
 import { toolHint } from '../ui/toolbar.js';
 import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
+import { t } from '../core/i18n.js';
 
 export function copyRect(r) {
   const a = arr(), cells = {}, paths = [], water = [];
@@ -50,26 +51,26 @@ export function stampBlock(block, at) {
       if (before && before !== id) replaced++;
     }
   });
-  if (changed) toast('Pasted' + (replaced ? `, ${replaced} flower(s) replaced` : '') + (clipped ? `, ${clipped} cell(s) outside the grid skipped` : '') + '.',
-    'Undo', () => step('undo', 'redo'));
+  if (changed) toast(t('paste.done') + (replaced ? t('paste.replaced', { n: replaced }) : '') + (clipped ? t('paste.clipped', { n: clipped }) : '') + '.',
+    t('common.undo'), () => step('undo', 'redo'));
 }
 export function copyArea() {
-  if (!ui.area) return toast('Select an area first (Area tool).');
+  if (!ui.area) return toast(t('paste.selectFirst'));
   const block = copyRect(ui.area);
-  if (!Object.keys(block.cells).length && !groundCells(block).length) return toast('The selected area is empty.');
+  if (!Object.keys(block.cells).length && !groundCells(block).length) return toast(t('paste.emptyArea'));
   ui.clip = block;
   $('pasteBtn').hidden = false;
-  toast('Copied. Tap the top left cell to paste.');
+  toast(t('paste.copied'));
   startPaste();
 }
 export function startPaste(block = ui.clip) {
-  if (!block) return toast('Nothing copied yet.');
+  if (!block) return toast(t('paste.nothing'));
   closeInspect(); closeSheet();
   ui.stamp = block;
   ui.pasting = true;
   ui.area = ui.lifted = ui.hover = null;
   renderGrid(); renderOrganiser();
-  $('status').textContent = 'Paste: click the top left cell. Right-click or Esc ends.';
+  $('status').textContent = t('paste.status');
 }
 export function endPaste() {
   if (!ui.pasting) return;
@@ -82,7 +83,7 @@ export function mirrorArea(down) {
   const r = ui.area, a = arr();
   const at = down ? { x: r.x, y: r.y + r.h } : { x: r.x + r.w, y: r.y };
   if (down ? at.y + r.h > a.h : at.x + r.w > a.w)
-    return toast(`Not enough room ${down ? 'below' : 'to the right'}. Enlarge the grid, or use Copy and Flip.`);
+    return toast(t(down ? 'paste.noRoomBelow' : 'paste.noRoomRight'));
   const block = turned(copyRect(r), down ? 'v' : 'h');
   /* Select both halves, so the other direction can be mirrored next. */
   ui.area = down ? { ...r, h: r.h * 2 } : { ...r, w: r.w * 2 };

@@ -1,5 +1,5 @@
 """Open the menu, tab or fold that holds a control before the test uses it, like a user would."""
-from playwright.sync_api import Page
+from playwright.sync_api import Browser, Page
 
 _REVEAL = """sel => {
   const node = document.querySelector(sel);
@@ -25,6 +25,17 @@ def _wrap(name):
                 pass
         return original(self, selector, *args, **kwargs)
     setattr(Page, name, method)
+
+def _english(name):
+    """The tests read English texts, whatever language the machine is set to."""
+    original = getattr(Browser, name)
+    def method(self, *args, **kwargs):
+        kwargs.setdefault('locale', 'en-US')
+        return original(self, *args, **kwargs)
+    setattr(Browser, name, method)
+
+for _name in ('new_page', 'new_context'):
+    _english(_name)
 
 for _name in ('click', 'tap', 'fill', 'select_option', 'check', 'uncheck'):
     _wrap(_name)
