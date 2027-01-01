@@ -4,12 +4,13 @@
  * changing it reloads. Without a page, as in the unit tests, it is English.
  */
 import en from '../localization/en.json' with { type: 'json' };
+import de from '../localization/de.json' with { type: 'json' };
 import flowersDe from '../localization/flowers/de.json' with { type: 'json' };
 
-const TEXTS = { en };
+const TEXTS = { en, de };
 /* Game names by language; English ones are in data/flowers.js. */
 const GAME = { de: flowersDe };
-export const LANGUAGES = { en: 'English' };
+export const LANGUAGES = { en: 'English', de: 'Deutsch' };
 export const LANG_KEY = 'bloomGrid.lang';
 
 function detect() {

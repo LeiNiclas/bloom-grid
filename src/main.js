@@ -20,6 +20,7 @@ import { initSvgIcons } from './ui/svg.js';
 import { initInput } from './features/input.js';
 import { initIo } from './features/io.js';
 import { initBackup } from './ui/backup.js';
+import { initLanguage } from './ui/language.js';
 import { initSampler } from './features/sampler.js';
 
 
@@ -42,6 +43,7 @@ initBreeding();
 initIo();
 initBackup();
 initSampler();
+initLanguage();
 initDialogs();
 fillBlendSelects();
 renderAll();

@@ -19,7 +19,7 @@ PHONE = {'viewport': {'width': 390, 'height': 760}, 'device_scale_factor': 3, 'h
 
 def open_app(browser, garden=None, device=DESKTOP):
     """A fresh app holding the README gardens, with the named one on screen."""
-    page = browser.new_context(**device).new_page()
+    page = browser.new_context(locale='en-US', **device).new_page()
     page.on('pageerror', lambda e: sys.exit(f'page error: {e}'))
     data = dict(GARDENS)
     if garden:

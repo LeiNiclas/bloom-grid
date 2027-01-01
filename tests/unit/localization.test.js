@@ -40,3 +40,12 @@ test('the game names cover every flower, species and rarity', () => {
     assert.equal(names.rarities.length, RARITY_KEYS.length, file);
   }
 });
+
+test('every language has every text, with the same placeholders', () => {
+  const marks = v => [...new Set((typeof v === 'string' ? v : v.other).match(/\{\w+\}|<\w+|href="[^"]+"/g) || [])].sort();
+  for (const file of readdirSync(new URL('src/localization', root)).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const other = JSON.parse(read('src/localization/' + file));
+    assert.deepEqual(Object.keys(other).sort(), Object.keys(en).sort(), file);
+    for (const key of Object.keys(en)) assert.deepEqual(marks(other[key]), marks(en[key]), `${file} ${key}`);
+  }
+});

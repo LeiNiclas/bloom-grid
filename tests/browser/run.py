@@ -10,7 +10,7 @@ from config import BUILD
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'  # screenshots and downloads land here, emptied at every run
-TESTS = ['basics', 'gradient', 'gradient_edges', 'area', 'tools', 'breeding', 'layout', 'phone_ui', 'persist', 'limits', 'ground', 'fill', 'sorting', 'groups', 'tour', 'themes']
+TESTS = ['basics', 'gradient', 'gradient_edges', 'area', 'tools', 'breeding', 'layout', 'phone_ui', 'persist', 'limits', 'ground', 'fill', 'sorting', 'groups', 'tour', 'themes', 'language']
 # The scripts report failures in their output, not only through the exit code.
 PROBLEM = re.compile(r'^FAIL|fails:? \[[^\]]|fails: [1-9]|errors:? \[[^\]]', re.M)
 
