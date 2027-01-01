@@ -29,8 +29,8 @@ python -m playwright install chromium
 python tests/browser/run.py            # all, or e.g. `run.py tools layout`
 ```
 
-They only cover Chromium with simulated phone sizes. Nothing has been tested on a real phone,
-Safari or Firefox yet.
+They only cover Chromium with simulated phone sizes. On a real phone there has been one manual
+check; Safari and Firefox are untested.
 
 ## Structure
 
@@ -50,7 +50,7 @@ Safari or Firefox yet.
   `water`); go through `GROUNDS` in `src/core/ground.js` rather than naming the lists.
 - Sources and licence texts are in the Resources dialog (`index.html`) and the README; keep the two
   in step. petit-helper's MIT licence covers its code only, never present game data as MIT.
-- `.github/workflows/pages.yml` runs only by hand while the repository is private. Once it is public,
-  add the push trigger for `main` again.
+- Every push to `main` deploys the website (`.github/workflows/pages.yml`) to
+  https://leiniclas.github.io/bloom-grid/; `og:url` and `og:image` in `index.html` use that address.
 - No game artwork: all flower symbols and icons are drawn by the app. Keep the fan project notice
   and both MIT copyright lines.

@@ -9,7 +9,9 @@ Everything runs in your browser, with no server, account, tracking or external r
 
 ## Use it
 
-There is no public website yet. With Node.js 22 or newer, build the app yourself:
+Open it in the browser: **<https://leiniclas.github.io/bloom-grid/>**
+
+To use it without the website, build it yourself with Node.js 22 or newer:
 
 ```bash
 npm ci
@@ -155,8 +157,8 @@ python -m playwright install chromium
 python tests/browser/run.py
 ```
 
-They only cover Chromium with simulated phone sizes. Nothing has been tested on a real phone, Safari
-or Firefox yet.
+They only cover Chromium with simulated phone sizes. On a real phone it has had one manual check;
+Safari and Firefox are untested.
 
 | Path | Contents |
 | --- | --- |

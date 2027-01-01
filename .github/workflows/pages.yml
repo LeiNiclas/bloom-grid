@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Paused while the repository is private: GitHub Pages cannot deploy it. Once it is public,
-# add "push: { branches: [main] }" below again.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
