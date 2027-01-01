@@ -81,6 +81,7 @@ export function flushSave() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     $('saveState').textContent = 'Saved';
+    document.dispatchEvent(new Event('bloomgrid:saved'));
   } catch (e) {
     $('saveState').textContent = 'Not saved!';
     $('saveState').style.color = 'var(--danger)';

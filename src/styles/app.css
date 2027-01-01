@@ -49,6 +49,8 @@ header h1 { font-size: 14px; margin: 0 8px 0 4px; white-space: nowrap; }
 /* "Saving" is noise; only a failed save needs to be seen. */
 #saveState { font-size: 12px; white-space: nowrap; }
 #saveState:not([style]) { display: none; }
+.backup-dot:not([hidden]) { display: block; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); pointer-events: none; }
+.backup-note:not([hidden]) { display: block; color: var(--muted); font-size: 12px; padding: 2px 10px 4px; }
 #zoomGroup { display: inline-flex; margin-right: 8px; }
 .side-toggle { white-space: nowrap; color: var(--muted); }
 .side-toggle.on { background: var(--raised); color: var(--text); font-weight: 400; }
@@ -336,6 +338,7 @@ header h1 { font-size: 16px; }
 #resources li ul { margin: 4px 0 0; }
 #resources a { color: var(--accent); }
 #resources .licence p { margin: 6px 0; }
+
 
 /* Motion: short, and only in answer to something the user did. */
 button { transition: transform .1s ease-out; }

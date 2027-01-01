@@ -17,6 +17,7 @@ import { initDialogs, toast } from './ui/dialogs.js';
 import { initSvgIcons } from './ui/svg.js';
 import { initInput } from './features/input.js';
 import { initIo } from './features/io.js';
+import { initBackup } from './ui/backup.js';
 import { initSampler } from './features/sampler.js';
 
 
@@ -34,6 +35,7 @@ initToolOptions();
 initPlantPanel();
 initBreeding();
 initIo();
+initBackup();
 initSampler();
 initDialogs();
 fillBlendSelects();

@@ -12,7 +12,7 @@ import { SORTS } from '../core/sort.js';
 import { PRESETS } from '../colour/theme.js';
 
 const PREFS_KEY = 'bloomGrid.ui';
-export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', collapsed: { species: [], rarity: [] }, tourSeen: false, theme: 'dark', custom: { bg: '#101214', accent: '#8fd18a' } };
+export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', collapsed: { species: [], rarity: [] }, tourSeen: false, backup: { firstRun: 0, exported: 0 }, theme: 'dark', custom: { bg: '#101214', accent: '#8fd18a' } };
 
 export function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* a convenience only */ }
@@ -84,6 +84,8 @@ export function initShell() {
     for (const key of ['left', 'right']) if (typeof stored[key] === 'boolean') prefs[key] = stored[key];
     if (stored.panel === 'info' || stored.panel === 'breeding') prefs.panel = stored.panel;
     prefs.tourSeen = stored.tourSeen === true;
+    const stamp = v => Number.isFinite(v) && v > 0 ? v : 0;
+    if (stored.backup && typeof stored.backup === 'object') prefs.backup = { firstRun: stamp(stored.backup.firstRun), exported: stamp(stored.backup.exported) };
     const isColor = v => /^#[0-9a-f]{6}$/i.test(v);
     if (stored.custom && isColor(stored.custom.bg) && isColor(stored.custom.accent)) prefs.custom = { bg: stored.custom.bg, accent: stored.custom.accent };
     if (stored.theme === 'custom' || Object.hasOwn(PRESETS, stored.theme)) prefs.theme = stored.theme;

@@ -6,6 +6,7 @@ import { switchTo, uniqueName } from '../ui/toolbar.js';
 import { BY_ID, FLOWERS } from '../data/flowers.js';
 import { drawBoard, drawFlowerCell } from '../grid/draw.js';
 import { toast } from '../ui/dialogs.js';
+import { markAllExported } from '../ui/backup.js';
 
 export function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -74,7 +75,7 @@ export function renderPNG() {
 }
 
 export function initIo() {
-  $('exportAll').onclick = () => exportJSON(false);
+  $('exportAll').onclick = () => { exportJSON(false); markAllExported(); };
   $('exportOne').onclick = () => exportJSON(true);
   $('importBtn').onclick = () => $('importFile').click();
   $('importFile').onchange = async e => {
