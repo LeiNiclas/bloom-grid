@@ -84,7 +84,7 @@ export function initIo() {
     try {
       if (file.size > 5e6) throw new Error('File is too large');
       const n = importData(JSON.parse(await file.text()));
-      toast(`Imported ${n} arrangement(s). Existing ones were kept.`);
+      toast(`Imported ${n} garden(s). Existing ones were kept.`);
     } catch (err) {
       toast('Import failed: ' + err.message);
     }
