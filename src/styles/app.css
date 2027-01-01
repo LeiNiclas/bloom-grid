@@ -112,7 +112,7 @@ aside { background: var(--panel); overflow: auto; min-height: 0; }
 #tools .ico { width: 20px; height: 20px; }
 #actions { display: flex; align-items: center; gap: 2px; border-left: 1px solid var(--line); padding-left: 8px; min-width: 0; }
 #brushChip { min-width: 0; padding: 3px 10px 3px 4px; margin-right: 4px; }
-#brushChip .label { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#brushChip .label { width: 130px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) {
   button:not(.on, .chip, .own):hover:not(:disabled) { background: var(--hover); }
   button.quiet:hover:not(:disabled) { color: var(--text); }
