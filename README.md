@@ -113,6 +113,7 @@ The garden menu has:
 ### Interface
 
 - Works on desktop and phone
+- English and German, chosen in the garden menu; the browser's language decides at first
 - Themes: light, pastel petals, ice crystal, dark, night garden, twilight or your own two colours
 - A short guided tour on the first visit, also available from the garden menu
 - A "Resources" dialog in the garden menu that lists the sources
@@ -123,8 +124,8 @@ The garden menu has:
 
 ## Resources
 
-- [petit-helper](https://github.com/loneywork/petit-helper) by loneywork: flower names and species,
-  most breeding pairs, sell prices, and the item icons the colours were measured from. Its MIT
+- [petit-helper](https://github.com/loneywork/petit-helper) by loneywork: flower names and species
+  (also in German, from the game texts), most breeding pairs, sell prices, and the item icons the colours were measured from. Its MIT
   licence covers its code only; game data and icons belong to HoYoverse / COGNOSPHERE.
 - petit-helper names these as its sources:
   - [CozyGameData](https://github.com/devilr33f/CozyGameData) by devilr33f (no licence is granted for
@@ -148,7 +149,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run dev          # local server
-npm test             # unit tests (colour maths, breeding paths, shapes)
+npm test             # unit tests (colour maths, breeding paths, shapes, translations)
 npm run build        # dist/ for hosting, dist-single/index.html standalone
 npm run build:test   # dist-test/ with module exports on window, needed by the browser tests
 ```
@@ -172,6 +173,7 @@ Safari and Firefox are untested.
 | `src/features` | tools and input |
 | `src/ui` | toolbar, panels, dialogs, icons |
 | `src/data` | flowers, rarities and breeding pairs |
+| `src/localization` | the texts of the app and the flower names per language |
 
 ## Disclaimer
 
