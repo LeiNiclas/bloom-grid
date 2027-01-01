@@ -6,7 +6,7 @@ import pathlib
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(APP)
-    result=pg.evaluate('''(()=>{const out=[];$('orgMode').value='sort';$('orgSource').value='all';
+    result=pg.evaluate('''(()=>{const out=[];$('orgMode').value='sort';$('orgSource').value='all';$('orgOwnedAll').checked=false;
     for(const mode of ['spectrum','rainbow','smooth','light']) for(const k of [1,2,3,8,22,37,38,50,60]) for(const rev of [false,true]){
       arr().w=k;arr().h=1;arr().cells={};$('orgSort').value=mode;$('orgPattern').value='columns';$('orgOverflow').value='compress';ui.reverse=rev;
       const p=gradientPlan(); if(p.ids.some(i=>!i)||new Set(p.ids).size!==p.ids.length||Object.keys(p.cells).length!==k) out.push([mode,k,rev,p.ids.length,Object.keys(p.cells).length]);}

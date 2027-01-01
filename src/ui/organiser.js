@@ -23,14 +23,14 @@ export const sourceIds = () => {
   const src = $('orgSource').value, a = arr();
   let ids;
   if (src === 'picked') ids = [...ui.picked];
-  else if (src === 'owned') ids = [...owned];
   else if (src === 'all') ids = FLOWERS.map(f => f.id);
   else ids = [...new Set(Object.entries(a.cells).filter(([k]) => {
     if (src === 'grid') return true;
     const [x, y] = k.split(',').map(Number);
     return ui.region ? ui.region.has(k) : inRect({ x, y }, ui.area);
   }).map(e => e[1]))];
-  return $('orgOwned').checked ? ids.filter(id => owned.has(id)) : ids;
+  /* "All flowers" has its own box in plain sight, ticked at first; the other sources use the one under More options. */
+  return $(src === 'all' ? 'orgOwnedAll' : 'orgOwned').checked ? ids.filter(id => owned.has(id)) : ids;
 };
 export const organiserArea = () => ui.region ? boundsOf(ui.region) : ui.area || { x: 0, y: 0, w: arr().w, h: arr().h };
 /*
@@ -159,7 +159,10 @@ export function renderOrganiser() {
   $('sortOptions').hidden = blend;
   $('blendOptions').hidden = !blend;
   $('orgOverflow').parentElement.hidden = blend;
-  $('pickRow').hidden = !['owned', 'picked'].includes($('orgSource').value);
+  const source = $('orgSource').value;
+  $('pickRow').hidden = !['all', 'picked'].includes(source);
+  $('ownedAllRow').hidden = source !== 'all';
+  $('ownedRow').hidden = !blend && source === 'all';
   $('clearPicked').hidden = !ui.picked.size;
   $('orgWhole').hidden = !ui.area && !ui.region;
   const paint = (chip, id) => {

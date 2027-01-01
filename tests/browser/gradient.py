@@ -141,7 +141,7 @@ with sync_playwright() as p:
     m.tap("#areaFill"); check("fill area", sum(1 for k in cells() if int(k.split(",")[1]) >= 8) == 16, cells())
     m.tap("#areaErase"); check("erase area", not any(int(k.split(",")[1]) >= 8 for k in cells()))
     m.tap("#areaGradient"); check("gradient sheet opens", m.locator("#gradientPanel").is_visible())
-    m.select_option("#orgSource", "all"); m.wait_for_timeout(50)
+    m.select_option("#orgSource", "all"); m.evaluate("$('orgOwnedAll').checked=false; renderOrganiser()"); m.wait_for_timeout(50)
     check("panel reports compression", "8 of 37" in m.locator("#orgTarget").inner_text(), m.locator("#orgTarget").inner_text())
     m.screenshot(path="m_gradient.png")
     m.locator("#orgApply").scroll_into_view_if_needed(); m.tap("#orgApply")

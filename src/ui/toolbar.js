@@ -169,7 +169,7 @@ export function initToolbar() {
     if (ids.length > 5 && !await ask(`Mark ${ids.length} flowers as unowned?`)) return;
     setOwned(ids, false);
   };
-  for (const id of ['orgSource', 'orgSort', 'orgMode', 'orgPattern', 'orgFill', 'orgOverflow', 'blendStart', 'blendEnd']) $(id).onchange = renderOrganiser;
+  for (const id of ['orgSource', 'orgOwnedAll', 'orgSort', 'orgMode', 'orgPattern', 'orgFill', 'orgOverflow', 'blendStart', 'blendEnd']) $(id).onchange = renderOrganiser;
   $('blendVariety').oninput = renderOrganiser;
   $('orgOwned').onchange = () => { fillBlendSelects(); renderOrganiser(); };
   $('blendAddStop').onclick = addStop;

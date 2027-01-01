@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check('start cannot be left out', ev('ui.excluded.size') == 1)
     pg.locator('#leftOut .chip').click(); check('brought back', ev('gradientPlan().ids') == before)
     pg.locator('#preview .chip').nth(idx).click(); pg.click('#restoreAll'); check('restore all', ev('ui.excluded.size') == 0 and not pg.locator('#leftOut').is_visible())
-    pg.select_option('#orgMode', 'sort'); ev("$('orgSource').value='all'; renderOrganiser()")
+    pg.select_option('#orgMode', 'sort'); ev("$('orgSource').value='all'; $('orgOwnedAll').checked=false; renderOrganiser()")
     v = ev('gradientPlan().ids')[1]; pg.locator('#preview .chip').nth(1).click()
     check('leave out in sort mode', v not in ev('gradientPlan().ids')); pg.click('#restoreAll')
 

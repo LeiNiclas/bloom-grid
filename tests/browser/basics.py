@@ -60,9 +60,9 @@ with sync_playwright() as p:
     # organiser
     pg.select_option("#arrSelect", label="Front <b>bed</b>")
     pg.evaluate("document.getElementById('clearPicked').click()")
-    pg.select_option("#orgSource", "all"); pg.check("#orgOwned")
+    pg.select_option("#orgSource", "all"); pg.check("#orgOwnedAll")
     check("only owned filter", pg.locator("#preview .chip").count() == 1)
-    pg.uncheck("#orgOwned")
+    pg.uncheck("#orgOwnedAll")
     check("compressed to 16 columns", pg.locator("#preview .chip").count() == 16)
     for mode in ["rainbow", "smooth", "light"]:
         ids = ev(f"sortColors(FLOWERS.map(f=>f.id), '{mode}')")
