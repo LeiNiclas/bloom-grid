@@ -12,7 +12,7 @@ import { closeTools, showPanel } from './shell.js';
 import { icon } from './svg.js';
 import { renderToolOptions } from './tool-options.js';
 import { ask, toast } from './dialogs.js';
-import { SPECIES } from '../data/flowers.js';
+import { SPECIES, speciesName } from '../data/flowers.js';
 import { eraseAt, material, place } from '../features/editing.js';
 import { copyArea, endPaste, mirrorArea, startPaste, turned } from '../features/clipboard.js';
 import { planted } from '../features/planting.js';
@@ -191,7 +191,7 @@ export function initToolbar() {
     toast(t('gradient.dragToSelect'));
   };
   $('orgWhole').onclick = () => { ui.area = ui.region = null; renderGrid(); renderOrganiser(); };
-  $('filterSpecies').append(...SPECIES.map(name => el('option', { value: name, textContent: name })));
+  $('filterSpecies').append(...SPECIES.map(name => el('option', { value: name, textContent: speciesName(name) })));
   $('filterSpecies').onchange = () => { renderList(); $('list').scrollTop = 0; };
   $('areaGradient').onclick = () => {
     renderOrganiser();

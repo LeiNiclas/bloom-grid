@@ -1,10 +1,15 @@
 /* Names and breeding pairs: community-extracted game data (github.com/loneywork/petit-helper).
    Colours: measured from the in-game item icons (dominant petal cluster plus one accent).
    No game artwork is included; all symbols below are drawn by this file. */
+import { gameNames } from '../core/i18n.js';
+
 export const SPECIES = ["Lily", "King Protea", "Bellflower", "Amaryllis", "Sunflower", "Daisy", "Mooncycle Rose", "Dwarf Dahlia", "Stock", "Canna", "Moss Rose", "Agapanthus", "Winter Adonis", "Petunia"];
 // [id, species index, colour name, petal hex, accent hex]
 /* The game's four quality tiers, taken from the sell price (2, 12, 48, 240 Dough). */
-export const RARITIES = ['Common', 'Uncommon', 'Rare', 'Stellar'];
+export const RARITY_KEYS = ['Common', 'Uncommon', 'Rare', 'Stellar'];
+/* As shown; the keys stay English. */
+export const RARITIES = gameNames?.rarities ?? RARITY_KEYS;
+export const speciesName = s => gameNames?.species[s] ?? s;
 export const FLOWER_ROWS = [
   ["white-lily",0,"White","#C9D1AF","#7F9B3E",0],
   ["yellow-lily",0,"Yellow","#EFD06A","#BCA225",0],
@@ -158,10 +163,14 @@ export const BREEDING = [
 /* Reported by community guides, but not confirmed by all of them (checked December 2026). */
 export const UNCONFIRMED = new Set(['dawn-petunia', 'lavender-petunia', 'sky-blue-petunia']);
 export const SHOP_SPECIES = new Set(['Lily', 'King Protea', 'Amaryllis', 'Sunflower', 'Daisy', 'Mooncycle Rose', 'Petunia']);
-export const FLOWERS = FLOWER_ROWS.map(([id, s, color, hex, accent, rarity]) => ({
-  id, species: SPECIES[s], speciesIndex: s, color, hex, accent, rarity,
-  name: color + ' ' + SPECIES[s], parents: []
-}));
+/*
+ * `name` and `color` are for showing. Other languages have no colour name that can be told apart
+ * from the species, so there both are the full name.
+ */
+export const FLOWERS = FLOWER_ROWS.map(([id, s, color, hex, accent, rarity]) => {
+  const english = color + ' ' + SPECIES[s], name = gameNames?.flowers[id] ?? english;
+  return { id, species: SPECIES[s], speciesIndex: s, color: gameNames ? name : color, hex, accent, rarity, name, english, parents: [] };
+});
 export const BY_ID = new Map(FLOWERS.map(f => [f.id, f]));
 for (const [a, b, child] of BREEDING) BY_ID.get(child).parents.push([a, b]);
 export const PAIR_KEYS = new Set(BREEDING.map(([a, b]) => [a, b].sort().join('|')));

@@ -2,7 +2,7 @@ import { gem, rarityTag } from './icons.js';
 import { $, el } from '../core/dom.js';
 import { arr, owned } from '../core/state.js';
 import { phone, ui } from '../core/ui.js';
-import { BY_ID, FLOWERS, SPECIES, RARITIES } from '../data/flowers.js';
+import { BY_ID, FLOWERS, SPECIES, RARITIES, speciesName } from '../data/flowers.js';
 import { inRect, renderGrid } from '../grid/renderer.js';
 import { blendIds, compressIds, spread } from '../colour/gradient.js';
 import { colorOf, sortColors } from '../colour/colour.js';
@@ -99,7 +99,7 @@ export function fillSelect(box, fallback) {
   const only = $('orgOwned').checked, before = box.value || fallback, groups = [];
   for (const species of SPECIES) {
     const list = FLOWERS.filter(f => f.species === species && (!only || owned.has(f.id)));
-    if (list.length) groups.push(el('optgroup', { label: species }, ...list.map(f => el('option', { value: f.id, textContent: `${f.name} - ${RARITIES[f.rarity]}` }))));
+    if (list.length) groups.push(el('optgroup', { label: speciesName(species) }, ...list.map(f => el('option', { value: f.id, textContent: `${f.name} - ${RARITIES[f.rarity]}` }))));
   }
   box.replaceChildren(...groups);
   if ([...box.options].some(o => o.value === before)) box.value = before;

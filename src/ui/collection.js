@@ -3,7 +3,7 @@ import { renderToolOptions } from './tool-options.js';
 import { drawGlyph } from '../grid/draw.js';
 import { owned, save, state } from '../core/state.js';
 import { $, el } from '../core/dom.js';
-import { BY_ID, FLOWERS, RARITIES } from '../data/flowers.js';
+import { BY_ID, FLOWERS, RARITIES, RARITY_KEYS, speciesName } from '../data/flowers.js';
 import { gem, rarityTag } from './icons.js';
 import { recipeNodes } from './recipe.js';
 import { coarse, ui } from '../core/ui.js';
@@ -31,7 +31,7 @@ export const breedable = f => !owned.has(f.id) && f.parents.some(([a, b]) => own
 export function shownFlowers() {
   const q = $('search').value.trim().toLowerCase(), mode = $('filterOwned').value;
   const species = $('filterSpecies').value;
-  return FLOWERS.filter(f => (!q || f.name.toLowerCase().includes(q)) && (!species || f.species === species) &&
+  return FLOWERS.filter(f => (!q || f.name.toLowerCase().includes(q) || f.english.toLowerCase().includes(q)) && (!species || f.species === species) &&
     (mode === 'all' || (mode === 'owned' && owned.has(f.id)) || (mode === 'unowned' && !owned.has(f.id)) || (mode === 'breedable' && breedable(f))));
 }
 const justOwned = new Set();
@@ -53,7 +53,7 @@ export function renderList() {
   const list = $('list'), top = list.scrollTop, nodes = [];
   const by = prefs.atlasSort;
   /* Sorted by name the list has no headings. */
-  const groupOf = by === 'species' ? f => f.species : by === 'rarity' ? f => RARITIES[f.rarity] : () => null;
+  const groupOf = by === 'species' ? f => f.species : by === 'rarity' ? f => RARITY_KEYS[f.rarity] : () => null;
   /* A search or filter shows every match, whatever is folded. */
   const filtering = Boolean($('search').value.trim() || $('filterSpecies').value) || $('filterOwned').value !== 'all';
   let group = null, folded = false;
@@ -65,7 +65,7 @@ export function renderList() {
       const name = group;
       const arrow = el('i', { className: 'arrow' });
       arrow.setAttribute('aria-hidden', 'true');
-      const fold = el('button', { className: 'fold', disabled: filtering }, arrow, el('b', { textContent: name }));
+      const fold = el('button', { className: 'fold', disabled: filtering }, arrow, el('b', { textContent: by === 'species' ? speciesName(name) : RARITIES[RARITY_KEYS.indexOf(name)] }));
       fold.dataset.group = name;
       fold.setAttribute('aria-expanded', !folded);
       fold.onclick = () => toggleGroup(by, name);

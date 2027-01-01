@@ -4,8 +4,11 @@
  * changing it reloads. Without a page, as in the unit tests, it is English.
  */
 import en from '../localization/en.json' with { type: 'json' };
+import flowersDe from '../localization/flowers/de.json' with { type: 'json' };
 
 const TEXTS = { en };
+/* Game names by language; English ones are in data/flowers.js. */
+const GAME = { de: flowersDe };
 export const LANGUAGES = { en: 'English' };
 export const LANG_KEY = 'bloomGrid.lang';
 
@@ -19,6 +22,7 @@ function detect() {
   return Object.hasOwn(LANGUAGES, first) ? first : 'en';
 }
 export const lang = detect();
+export const gameNames = GAME[lang] || null;
 const plural = new Intl.PluralRules(lang);
 
 /* `{name}` is replaced by vars.name. A text may be { one, other }, chosen by vars.n. */

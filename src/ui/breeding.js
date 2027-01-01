@@ -2,7 +2,7 @@
 import { $, el } from '../core/dom.js';
 import { owned } from '../core/state.js';
 import { phone, ui } from '../core/ui.js';
-import { BREEDING, BY_ID, SHOP_SPECIES, SPECIES, UNCONFIRMED } from '../data/flowers.js';
+import { BREEDING, BY_ID, SHOP_SPECIES, SPECIES, UNCONFIRMED, speciesName } from '../data/flowers.js';
 import { breedingPath, gridPath } from '../core/breeding-path.js';
 import { sortFlowers } from '../core/sort.js';
 import { startPaste } from '../features/clipboard.js';
@@ -73,7 +73,7 @@ export function renderBreeding() {
     const all = BREEDING.filter(r => BY_ID.get(r[2]).species === name), shown = all.filter(matches);
     if (!shown.length) continue;
     const children = [...new Set(all.map(r => r[2]))];
-    nodes.push(el('div', { className: 'species' }, el('b', { textContent: name }),
+    nodes.push(el('div', { className: 'species' }, el('b', { textContent: speciesName(name) }),
       el('span', { textContent: t('breed.bred', { have: children.filter(isOwned).length, total: children.length }) })));
     nodes.push(el('p', { className: 'hint base', textContent: t('breed.baseColours', { source: SHOP_SPECIES.has(name) ? t('breed.seedShop') : t('breed.islets') }) }));
     nodes.push(...shown.map(card));
@@ -104,7 +104,7 @@ export function renderGridNeeds(ids) {
 
 export function initBreeding() {
   $('breedSpecies').append(...SPECIES.filter(name => BREEDING.some(r => BY_ID.get(r[2]).species === name))
-    .map(name => el('option', { value: name, textContent: name })));
+    .map(name => el('option', { value: name, textContent: speciesName(name) })));
   $('breedSpecies').onchange = renderBreeding;
   for (const b of document.querySelectorAll('[data-breed]')) b.onclick = () => {
     filter = b.dataset.breed;

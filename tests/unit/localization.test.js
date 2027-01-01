@@ -29,3 +29,14 @@ test('every key used in the code or the markup has an English text', () => {
   for (const f of files) used.push(...[...read('src/' + f.replaceAll('\\', '/')).matchAll(/\bt\('([\w.]+)'[,)]/g)].map(m => m[1]));
   assert.deepEqual(used.filter(key => !(key in en)), []);
 });
+
+const { FLOWERS, SPECIES, RARITY_KEYS } = await import('../../src/data/flowers.js');
+
+test('the game names cover every flower, species and rarity', () => {
+  for (const file of readdirSync(new URL('src/localization/flowers', root))) {
+    const names = JSON.parse(read('src/localization/flowers/' + file));
+    assert.deepEqual(Object.keys(names.flowers).sort(), FLOWERS.map(f => f.id).sort(), file);
+    assert.deepEqual(Object.keys(names.species).sort(), [...SPECIES].sort(), file);
+    assert.equal(names.rarities.length, RARITY_KEYS.length, file);
+  }
+});
