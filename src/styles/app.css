@@ -273,6 +273,7 @@ dialog::backdrop { background: rgba(0,0,0,.65); }
 #tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
 #tour::backdrop { background: transparent; }
 #tourSpot { position: absolute; border: 2px solid var(--accent); border-radius: 10px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.65); pointer-events: none; }
+#tourSpot.none { border: 0; }
 #tourCard { position: absolute; width: min(300px, calc(100% - 24px)); background: var(--panel); border: 1px solid #3a4148; border-radius: 12px; padding: 12px 14px; box-shadow: var(--float-shadow); }
 #tourCard p { margin: 0 0 10px; }
 #tourCard h2 { margin: 0 0 4px; }

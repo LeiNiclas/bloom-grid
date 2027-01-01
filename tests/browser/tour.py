@@ -10,7 +10,7 @@ def check(name, ok, info=''):
         print('FAIL', name, info)
 
 BOXES = """(() => { const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
-  return {card: r('tourCard'), spot: document.getElementById('tourSpot').hidden ? null : r('tourSpot'), w: innerWidth, h: innerHeight}; })()"""
+  return {card: r('tourCard'), spot: document.getElementById('tourSpot').classList.contains('none') ? null : r('tourSpot'), w: innerWidth, h: innerHeight}; })()"""
 
 SIZES = {
     'desktop': {'viewport': {'width': 1400, 'height': 900}},
@@ -35,7 +35,7 @@ with sync_playwright() as p:
             box = ev(BOXES)
             left, top, right, bottom = box['card']
             check(f'{tag} step {i + 1} card on screen', left >= 0 and top >= 0 and right <= box['w'] and bottom <= box['h'], box)
-            check(f'{tag} step {i + 1} points at something', box['spot'] is not None)
+            check(f'{tag} step {i + 1} points at something', (box['spot'] is None) == (i == 0))  # only the welcome has no target
             pg.screenshot(path=f'tour-{tag}-{i + 1}.png')
             if i == 2:
                 pg.keyboard.press('e')

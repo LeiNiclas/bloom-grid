@@ -10,6 +10,11 @@ import { closeDropdowns, closeTools, prefs, savePrefs } from './shell.js';
 /* `at`: the first of these that is on screen gets highlighted. `text`: one string, or [desktop, phone]. */
 export const TOUR_STEPS = [
   {
+    /* Nothing to point at yet: the card stands in the middle. */
+    title: 'Welcome to your blooming garden!', at: [],
+    text: 'Track your flowers, look up breeding pairs and plan your garden with the Bloom Grid tool.'
+  },
+  {
     title: 'Pick a flower', at: ['#list', '#brushChip'],
     text: ['Click a flower in the atlas, then click or drag on the grid to plant it.',
       'Tap here to open the flower list. Pick one, then tap the grid to plant it.']
@@ -53,7 +58,9 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 function place() {
   const spot = $('tourSpot'), card = $('tourCard'), target = targetOf(TOUR_STEPS[index]);
   const W = window.innerWidth, H = window.innerHeight, gap = 12;
-  spot.hidden = !target;
+  /* Without a target the spot shrinks to nothing, and its shadow still dims the whole window. */
+  spot.classList.toggle('none', !target);
+  if (!target) Object.assign(spot.style, { left: '50%', top: '50%', width: '0px', height: '0px' });
   const w = card.offsetWidth, h = card.offsetHeight;
   let x = (W - w) / 2, y = (H - h) / 2;
   if (target) {
