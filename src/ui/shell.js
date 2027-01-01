@@ -5,13 +5,15 @@
  */
 import { $ } from '../core/dom.js';
 import { phone } from '../core/ui.js';
-import { renderOrganiser } from './organiser.js';
+import { renderOrganiser, renderTally } from './organiser.js';
 import { openSheet } from './layout.js';
+import { renderList } from './collection.js';
+import { SORTS } from '../core/sort.js';
 
 const PREFS_KEY = 'bloomGrid.ui';
-const prefs = { left: true, right: true, panel: 'gradient' };
+export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species' };
 
-function savePrefs() {
+export function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* a convenience only */ }
 }
 
@@ -80,8 +82,17 @@ export function initShell() {
   if (stored && typeof stored === 'object') {
     for (const key of ['left', 'right']) if (typeof stored[key] === 'boolean') prefs[key] = stored[key];
     if (stored.panel === 'info' || stored.panel === 'breeding') prefs.panel = stored.panel;
+    for (const key of ['atlasSort', 'tallySort']) if (SORTS.includes(stored[key])) prefs[key] = stored[key];
   } else if (window.innerWidth < 950) prefs.right = false;
   apply();
+  for (const [key, render] of [['atlasSort', renderList], ['tallySort', renderTally]]) {
+    $(key).value = prefs[key];
+    $(key).onchange = () => {
+      prefs[key] = $(key).value;
+      savePrefs(); render();
+      if (key === 'atlasSort') $('list').scrollTop = 0;
+    };
+  }
   /* A window that becomes narrow keeps one sidebar; the stored choice stays as it was. */
   const narrow = window.matchMedia('(max-width: 949px)');
   const fitSidebars = () => {

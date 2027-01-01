@@ -82,6 +82,13 @@
           <option value="breedable">Breedable now</option>
         </select>
       </div>
+      <div class="row">
+        <select id="atlasSort" class="wide" aria-label="Sort flowers">
+          <option value="species">Sort: Species</option>
+          <option value="name">Sort: Name</option>
+          <option value="rarity">Sort: Rarity</option>
+        </select>
+      </div>
       <div class="row" id="pickBar"><span class="wide">Ticking flowers for the gradient</span><button id="pickDone">Done</button></div>
     </div>
     <div id="list"></div>
@@ -257,6 +264,13 @@
       <div id="breedList"></div>
     </section>
     <section class="pad" data-tab="info">
+      <div class="row">
+        <select id="tallySort" class="wide" aria-label="Sort the flowers on this grid">
+          <option value="species">Sort: Species</option>
+          <option value="name">Sort: Name</option>
+          <option value="rarity">Sort: Rarity</option>
+        </select>
+      </div>
       <div id="tally"></div>
     </section>
     <section class="pad" data-tab="info">

@@ -11,6 +11,8 @@ import { isPlanted, progress } from '../features/planting.js';
 import { closeSheet } from './layout.js';
 import { glyphURL } from './collection.js';
 import { edit, step } from '../core/history.js';
+import { sortFlowers } from '../core/sort.js';
+import { prefs } from './shell.js';
 
 export const sourceIds = () => {
   const src = $('orgSource').value, a = arr();
@@ -179,8 +181,9 @@ export function renderOrganiser() {
 export function renderTally() {
   const counts = new Map();
   for (const id of Object.values(arr().cells)) counts.set(id, (counts.get(id) || 0) + 1);
+  $('tallySort').parentElement.hidden = !counts.size;
   if (!counts.size) return $('tally').replaceChildren(el('p', { className: 'hint', textContent: 'The grid is empty.' }));
-  const ids = [...counts.keys()].sort((a, b) => FLOWERS.indexOf(BY_ID.get(a)) - FLOWERS.indexOf(BY_ID.get(b)));
+  const ids = sortFlowers([...counts.keys()].map(id => BY_ID.get(id)), prefs.tallySort).map(f => f.id);
   const total = [...counts.values()].reduce((s, v) => s + v, 0);
   const missing = ids.filter(id => !owned.has(id)).length;
   const a = arr(), done = new Map();

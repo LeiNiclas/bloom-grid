@@ -10,6 +10,8 @@ import { fillBlendSelects, renderOrganiser } from './organiser.js';
 import { closeInspect } from '../features/inspect.js';
 import { closeSheet } from './layout.js';
 import { renderAll, setTool } from './toolbar.js';
+import { sortFlowers } from '../core/sort.js';
+import { prefs } from './shell.js';
 
 export const glyphCache = new Map();
 export function glyphURL(f) {
@@ -31,19 +33,22 @@ export function shownFlowers() {
 }
 export function renderList() {
   const list = $('list'), top = list.scrollTop, nodes = [];
-  let species = null;
-  for (const f of shownFlowers()) {
-    if (f.species !== species) {
-      species = f.species;
-      const all = FLOWERS.filter(x => x.species === species), have = all.filter(x => owned.has(x.id)).length;
-      const toggle = el('button', { textContent: 'Tick', title: 'Tick or untick this species for the organiser' });
+  const by = prefs.atlasSort;
+  /* Sorted by name the list has no headings. */
+  const groupOf = by === 'species' ? f => f.species : by === 'rarity' ? f => RARITIES[f.rarity] : () => null;
+  let group = null;
+  for (const f of sortFlowers(shownFlowers(), by)) {
+    if (groupOf(f) !== group) {
+      group = groupOf(f);
+      const all = FLOWERS.filter(x => groupOf(x) === groupOf(f)), have = all.filter(x => owned.has(x.id)).length;
+      const toggle = el('button', { textContent: 'Tick', title: 'Tick or untick this group for the organiser' });
       toggle.onclick = () => {
         const every = all.every(x => ui.picked.has(x.id));
         all.forEach(x => every ? ui.picked.delete(x.id) : ui.picked.add(x.id));
         $('orgSource').value = 'picked';
         renderList(); renderOrganiser();
       };
-      nodes.push(el('div', { className: 'species' }, el('b', { textContent: species }), el('span', { textContent: `${have}/${all.length}` }), toggle));
+      nodes.push(el('div', { className: 'species' }, el('b', { textContent: group }), el('span', { textContent: `${have}/${all.length}` }), toggle));
     }
     const tick = el('input', { type: 'checkbox', checked: ui.picked.has(f.id), title: 'Include in colour organiser' });
     tick.setAttribute('aria-label', 'Tick ' + f.name);
@@ -60,7 +65,7 @@ export function renderList() {
     const row = el('div', { className: 'flower' + (ui.brush === f.id ? ' brush' : ''), draggable: !coarse.matches },
       tick,
       gem(f.id),
-      el('div', { className: 'name' }, f.color, el('small', {}, rarityTag(f.id), state.colors[f.id] ? ' custom colour' : '')),
+      el('div', { className: 'name' }, by === 'species' ? f.color : f.name,el('small', {}, rarityTag(f.id), state.colors[f.id] ? ' custom colour' : '')),
       own);
     row.dataset.id = f.id;
     row.title = `${f.name} ${colorOf(f)}`;

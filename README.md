@@ -9,6 +9,7 @@ in the browser's local storage and can be exported as JSON or PNG.
 ## Features
 
 - 93 flowers with owned / unowned state
+- Sort the atlas and the list of placed flowers by species, name or rarity
 - Breeding tab: every cross, what you can breed now, the path to rare colours, place a pair on the grid
 - Paint, move, erase, inspect, area selection, copy, mirror and rotate
 - Gradient tool: rainbow sorting and blending between flowers in the OKLab colour space
