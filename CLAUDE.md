@@ -19,6 +19,7 @@ npm run dev          # local server
 npm test             # unit tests (colour maths, breeding paths, shapes)
 npm run build        # dist/ for hosting, dist-single/index.html standalone
 npm run build:test   # dist-test/ with module exports on window, needed by the browser tests
+npm run screenshots  # redo the README pictures; only when asked, suggest it if they are outdated
 ```
 
 Browser tests (Python, Playwright), run after `npm run build:test`:

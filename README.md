@@ -60,6 +60,7 @@ On a Mac, use Cmd instead of Ctrl. Tool keys work while no text field or dialog 
 - Grids of up to 64 x 64 cells, and as many gardens as you like (new, rename, duplicate, delete)
 - Paint, move, erase, inspect, and brush sizes from 1x1 to 3x3
 - Shapes: rectangle, ellipse or triangle, filled or outlined
+- Fill tool for connected areas
 - Area selection: fill, erase, copy, paste, mirror, flip and rotate
 - Ground tool: lay path and water like flowers, with an "Overwrite flowers" switch
 - Undo and redo
@@ -90,6 +91,8 @@ On a Mac, use Cmd instead of Ctrl. Tool keys work while no text field or dialog 
 ### Planting
 
 - Planting mode: mark cells as planted and see what is still left
+
+![Planting mode](docs/screenshots/planting.png)
 
 ### Saving and sharing
 
