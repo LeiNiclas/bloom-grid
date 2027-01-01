@@ -23,9 +23,9 @@ export const PRESETS = {
   petals: {
     label: 'Pastel petals',
     tokens: {
-      ...LIGHT, bg: '#fbeaf0', panel: '#fffafc', raised: '#f8e0e9', hover: '#f3d2de', line: '#f0d5df', border: '#e5bccb', ring: '#b98798',
+      ...LIGHT, bg: '#e6bccb', panel: '#fffafc', raised: '#f8e0e9', hover: '#f3d2de', line: '#f0d5df', border: '#e5bccb', ring: '#b98798',
       text: '#3a1f2a', muted: '#805868', accent: '#ad3a6b', cell: '#f6dde6', gridline: '#e3bdca', path: '#bd9c86', water: '#79aed6',
-      veil: 'rgba(251,234,240,.72)'
+      veil: 'rgba(230,188,203,.72)'
     }
   },
   garden: {
