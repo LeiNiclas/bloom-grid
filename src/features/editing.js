@@ -1,14 +1,16 @@
 import { AXIS, bloom, board, cellKey, inRect, rectOf, renderGrid, scheduleRender } from '../grid/renderer.js';
 import { arr } from '../core/state.js';
 import { footprint, shapeCells } from '../core/shapes.js';
-import { ui } from '../core/ui.js';
+import { phone, ui } from '../core/ui.js';
 import { isPlanted, markPlanted, planted } from './planting.js';
 import { select } from '../ui/collection.js';
-import { begin, cancelEdit, commit, edit } from '../core/history.js';
+import { begin, cancelEdit, commit, edit, step } from '../core/history.js';
 import { toast } from '../ui/dialogs.js';
 import { renderOrganiser } from '../ui/organiser.js';
 import { openSheet } from '../ui/layout.js';
 import { GROUNDS } from '../core/ground.js';
+import { cellOf, regionAt } from '../core/region.js';
+import { showPanel } from '../ui/shell.js';
 
 const drop = (list, key) => { const i = list.indexOf(key); if (i >= 0) list.splice(i, 1); };
 /* Put a flower (by id), 'path' or 'water' into a cell, replacing whatever is there. */
@@ -32,6 +34,22 @@ export function eraseAt(a, c) {
 }
 /* What Shape and Fill place: the last choice of flower or ground. */
 export const material = () => ui.material === 'flower' ? ui.brush : ui.material;
+export const fillValue = () => ui.fillWith === 'flower' ? ui.brush : ui.fillWith;
+/* Fill the connected area around a cell, or mark it for the gradient panel. */
+export function fillAt(c) {
+  const keys = regionAt(arr(), c);
+  ui.area = null;
+  ui.region = ui.fillGradient ? keys : null;
+  if (ui.fillGradient) {
+    if (phone.matches) openSheet('gradient');
+    else showPanel('gradient');
+  } else {
+    const what = fillValue();
+    const changed = edit(a => keys.forEach(key => what === 'erase' ? eraseAt(a, cellOf(key)) : setContent(a, cellOf(key), what)));
+    if (changed && phone.matches && keys.size > 1) toast(`${what === 'erase' ? 'Erased' : 'Filled'} ${keys.size} cells.`, 'Undo', () => step('undo', 'redo'));
+  }
+  renderOrganiser(); renderGrid();
+}
 /* Drags that change cells as they go. */
 export const isStroke = kind => kind === 'paint' || kind === 'erase' || kind === 'ground';
 /* One touch of the brush, ground tool or eraser, as large as chosen for that tool. */
@@ -101,6 +119,7 @@ export function beginStroke(c, { erase = false, rect = false } = {}) {
     ui.drag = { kind: tool, last: c };
     dab(c, tool);
   } else if (tool === 'shape') ui.drag = { kind: 'shape', from: c, to: c, shift: rect };
+  else if (tool === 'fill') ui.drag = { kind: 'fill', at: c };
   scheduleRender();
 }
 export function extendStroke(c) {
@@ -112,6 +131,7 @@ export function extendStroke(c) {
     d.last = c;
   }
   if (d.kind === 'shape') d.to = c;
+  if (d.kind === 'fill') d.at = c;
   if (isStroke(d.kind)) {
     for (const p of line(d.last, c)) dab(p, d.kind);
     d.last = c;
@@ -150,6 +170,8 @@ export function endDrag(cancelled) {
   ui.drag = null;
   if (isStroke(d.kind)) return void commit();
   if (d.kind === 'plant') return planted();
+  /* Released outside the grid: nothing happens. */
+  if (d.kind === 'fill') return void (!cancelled && ui.hover ? fillAt(d.at) : renderGrid());
   if (d.kind === 'shape' && !cancelled) {
     const cells = shapeAt(d).cells;
     edit(a => cells.forEach(c => place(a, c, material())));

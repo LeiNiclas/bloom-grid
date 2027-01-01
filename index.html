@@ -156,6 +156,10 @@
             <label class="check"><input type="checkbox" id="groundOverwrite"> Overwrite flowers</label>
             <button id="clearGround" class="danger">Remove all paths</button>
           </div>
+          <div class="options" id="fillOptions" hidden>
+            <span class="seg"><button data-with="flower">Flower</button><button data-with="path">Path</button><button data-with="water">Water</button><button data-with="erase">Erase</button></span>
+            <label class="check" title="Mark the area for the gradient panel"><input type="checkbox" id="fillGradient"> Gradient</label>
+          </div>
           <div class="options" id="sizeOptions" aria-label="Brush size">
             <span class="seg"><button data-size="1">1x1</button><button data-size="2">2x2</button><button data-size="3">3x3</button></span>
           </div>
@@ -182,6 +186,7 @@
           <button data-tool="move" data-icon="move" data-key="V">Move</button>
           <button data-tool="erase" data-icon="erase" data-key="E">Erase</button>
           <button data-tool="shape" data-icon="shape" data-key="S">Shape</button>
+          <button data-tool="fill" data-icon="fill" data-key="F">Fill</button>
           <button data-tool="ground" data-icon="ground" data-key="P">Ground</button>
           <button data-tool="area" data-icon="area" data-key="M">Area</button>
           <button data-tool="plant" data-icon="plant" data-key="G">Plant</button>
@@ -384,7 +389,8 @@
   <h2>Tools</h2>
   <table class="keys">
     <tr><td><kbd>I</kbd> <kbd>B</kbd> <kbd>V</kbd> <kbd>E</kbd></td><td>Inspect, Paint, Move, Erase</td></tr>
-    <tr><td><kbd>S</kbd> <kbd>P</kbd> <kbd>M</kbd> <kbd>G</kbd></td><td>Shape, Ground, Area, Plant</td></tr>
+    <tr><td><kbd>S</kbd> <kbd>F</kbd> <kbd>P</kbd></td><td>Shape, Fill, Ground</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>G</kbd></td><td>Area, Plant</td></tr>
     <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Show or hide the atlas and the side panel</td></tr>
   </table>
   <h2>Grid</h2>

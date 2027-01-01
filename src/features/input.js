@@ -1,5 +1,5 @@
 import { AXIS, board, cellKey, renderGrid, scheduleRender, showCallout } from '../grid/renderer.js';
-import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, isStroke, extendStroke, setContent, tapMove } from './editing.js';
+import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, fillAt, isStroke, extendStroke, setContent, tapMove } from './editing.js';
 import { ui } from '../core/ui.js';
 import { $ } from '../core/dom.js';
 import { endPaste, stampBlock } from './clipboard.js';
@@ -190,6 +190,7 @@ export function initInput() {
       if (ui.pasting) stampBlock(ui.stamp, c);
       else if (ui.tool === 'plant') { markPlanted(c, !isPlanted(arr(), cellKey(c))); planted(); }
       else if (ui.tool === 'inspect') inspect(c);
+      else if (ui.tool === 'fill') fillAt(c);
       else if (isStroke(ui.tool)) edit(b => dab(c, ui.tool, b));
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.tool !== 'plant') {
       edit(b => {

@@ -12,10 +12,12 @@ import { isPlanted, progress } from '../features/planting.js';
 import { closeSheet } from './layout.js';
 import { glyphURL } from './collection.js';
 import { renderGridNeeds } from './breeding.js';
+import { eraseAt } from '../features/editing.js';
 import { edit, step } from '../core/history.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
 import { groundAt, groundCells } from '../core/ground.js';
+import { boundsOf, cellOf } from '../core/region.js';
 
 export const sourceIds = () => {
   const src = $('orgSource').value, a = arr();
@@ -26,15 +28,21 @@ export const sourceIds = () => {
   else ids = [...new Set(Object.entries(a.cells).filter(([k]) => {
     if (src === 'grid') return true;
     const [x, y] = k.split(',').map(Number);
-    return inRect({ x, y }, ui.area);
+    return ui.region ? ui.region.has(k) : inRect({ x, y }, ui.area);
   }).map(e => e[1]))];
   return $('orgOwned').checked ? ids.filter(id => owned.has(id)) : ids;
 };
-export const organiserArea = () => ui.area || { x: 0, y: 0, w: arr().w, h: arr().h };
-/* Free cells of the area (path and water stay), grouped into gradient steps in placement order. */
-export function gradientSteps(a, r, pattern) {
+export const organiserArea = () => ui.region ? boundsOf(ui.region) : ui.area || { x: 0, y: 0, w: arr().w, h: arr().h };
+/*
+ * Free cells of the area (path and water stay), grouped into gradient steps in placement order.
+ * `only` is a filled area of any shape: exactly those cells, whatever they hold.
+ */
+export function gradientSteps(a, r, pattern, only) {
   const ground = new Set(groundCells(a)), cells = [];
-  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (!ground.has((r.x + x) + ',' + (r.y + y))) cells.push({ x, y });
+  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
+    const key = (r.x + x) + ',' + (r.y + y);
+    if (only ? only.has(key) : !ground.has(key)) cells.push({ x, y });
+  }
   if (pattern === 'snake') {
     cells.sort((p, q) => p.y - q.y || (p.y % 2 ? q.x - p.x : p.x - q.x));
     return cells.map(c => [c]);
@@ -50,7 +58,7 @@ export function gradientSteps(a, r, pattern) {
 }
 /* Everything the panel shows and "Place gradient" writes. */
 export function gradientPlan() {
-  const a = arr(), r = organiserArea(), steps = gradientSteps(a, r, $('orgPattern').value);
+  const a = arr(), r = organiserArea(), steps = gradientSteps(a, r, $('orgPattern').value, ui.region);
   const k = steps.length, compress = $('orgOverflow').value === 'compress', fill = $('orgFill').checked;
   let ids, total, most = 0, note = '';
   if ($('orgMode').value === 'blend') {
@@ -153,7 +161,7 @@ export function renderOrganiser() {
   $('orgOverflow').parentElement.hidden = blend;
   $('pickRow').hidden = !['owned', 'picked'].includes($('orgSource').value);
   $('clearPicked').hidden = !ui.picked.size;
-  $('orgWhole').hidden = !ui.area;
+  $('orgWhole').hidden = !ui.area && !ui.region;
   const paint = (chip, id) => {
     const f = BY_ID.get(id);
     chip.className = 'chip' + (f ? ' q' + f.rarity : '');
@@ -177,7 +185,7 @@ export function renderOrganiser() {
   $('miniPreview').hidden = $('orgTarget').hidden = !plan.ids.length;
   $('orgApply').disabled = !used;
   const r = plan.r;
-  const parts = [`${ui.area ? 'Selection' : 'Whole grid'} ${r.w}x${r.h}`,
+  const parts = [ui.region ? `Filled area, ${ui.region.size} cells` : `${ui.area ? 'Selection' : 'Whole grid'} ${r.w}x${r.h}`,
     blend ? `${used} colours` : `${used} of ${plan.total} colours`];
   if (used > 1) parts.push(`${BY_ID.get(plan.ids[0]).name} to ${BY_ID.get(plan.ids[used - 1]).name}`);
   $('orgTarget').textContent = parts.join(' - ') + (plan.note ? '. ' + plan.note : '');
@@ -215,9 +223,10 @@ export function initOrganiser() {
     let replaced = 0;
     edit(a => {
       /* The target area is replaced as a whole; path and water stay where they are. */
-      for (const key of Object.keys(a.cells)) {
-        const [x, y] = key.split(',').map(Number);
-        if (inRect({ x, y }, plan.r)) { delete a.cells[key]; replaced++; }
+      /* A filled area may be path or water, which the gradient replaces. */
+      for (const key of ui.region || Object.keys(a.cells)) {
+        if (ui.region) { if (a.cells[key]) replaced++; eraseAt(a, cellOf(key)); }
+        else if (inRect(cellOf(key), plan.r)) { delete a.cells[key]; replaced++; }
       }
       Object.assign(a.cells, plan.cells);
     });

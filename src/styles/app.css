@@ -278,6 +278,7 @@ tr.missing td:nth-child(2) { color: var(--warn); }
 .left-row b { font-variant-numeric: tabular-nums; }
 .ground-swatch { width: 24px; height: 24px; border-radius: 6px; background: var(--path); }
 .ground-swatch.water { background: var(--water); }
+.ground-swatch.erase { background: none; box-shadow: inset 0 0 0 2px var(--muted); }
 #brushChip .gem.ground-swatch { border: 0; }
 
 /* Overlays */

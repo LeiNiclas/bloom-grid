@@ -17,6 +17,9 @@ export const ui = {
   size: { paint: 1, erase: 1, ground: 1 },
   ground: 'path',     /* what the Ground tool lays */
   overwrite: false,   /* whether path and water replace flowers */
+  fillWith: 'flower', /* what Fill places: 'flower' (the brush), 'path', 'water' or 'erase' */
+  fillGradient: false, /* Fill marks an area for the gradient instead of filling it */
+  region: null,       /* the connected area marked for a gradient, a Set of cell keys */
   material: 'flower', /* what Shape and Fill place: 'flower' (the brush), 'path' or 'water' */
   shape: { kind: 'rect', filled: true, width: 1, dir: 'up', square: false },
   plantOpen: null /* null: open on desktop, closed on phones */

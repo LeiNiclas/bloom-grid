@@ -1,4 +1,5 @@
 import { colorOf } from '../colour/colour.js';
+import { renderToolOptions } from './tool-options.js';
 import { drawGlyph } from '../grid/draw.js';
 import { owned, save, state } from '../core/state.js';
 import { $, el } from '../core/dom.js';
@@ -120,7 +121,9 @@ export function setOwned(ids, value) {
 export function select(id) { ui.selected = id; renderDetail(); }
 export function pickFlower(id) {
   ui.brush = id;
-  setTool('paint');
+  /* Fill stays selected and switches to the picked flower. */
+  if (ui.tool === 'fill') { ui.fillWith = ui.material = 'flower'; renderToolOptions(); renderGrid(); }
+  else setTool('paint');
   select(id);
   for (const row of $('list').querySelectorAll('.flower')) row.classList.toggle('brush', row.dataset.id === id);
   renderBrushChip();
@@ -128,12 +131,13 @@ export function pickFlower(id) {
 export function renderBrushChip() {
   const f = BY_ID.get(ui.brush), chip = $('brushChip');
   /* The chip shows what a Shape or Fill would place. */
-  const ground = GROUNDS[ui.material];
+  const material = ui.tool === 'fill' ? ui.fillWith : ui.material;
+  const ground = material === 'erase' ? { label: 'Erase' } : GROUNDS[material];
   chip.querySelector('img').hidden = Boolean(ground);
   if (ground) {
-    chip.querySelector('.gem').className = 'gem ground-swatch ' + ui.material;
+    chip.querySelector('.gem').className = 'gem ground-swatch ' + material;
     chip.title = chip.querySelector('.label').textContent = ground.label;
-    chip.setAttribute('aria-label', 'Placing ' + ground.label.toLowerCase() + ', open the collection');
+    chip.setAttribute('aria-label', (material === 'erase' ? 'Erasing' : 'Placing ' + ground.label.toLowerCase()) + ', open the collection');
     return;
   }
   chip.querySelector('img').src = glyphURL(f);

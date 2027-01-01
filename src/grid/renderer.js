@@ -11,11 +11,12 @@ import { arr, owned, state } from '../core/state.js';
 import { coarse, ui } from '../core/ui.js';
 import { BY_ID, RARITIES } from '../data/flowers.js';
 import { footprint } from '../core/shapes.js';
-import { isStroke, keepsFlower, material, shapeAt } from '../features/editing.js';
+import { fillValue, isStroke, keepsFlower, material, shapeAt } from '../features/editing.js';
 import { colorOf } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
 import { breedingPairs, drawFlowerCell, drawGroundCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
+import { regionAt } from '../core/region.js';
 import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
 
 export const AXIS = 18;
@@ -103,9 +104,16 @@ function buildScene() {
   if (ui.inspect) single(ui.inspect, theme.select);
   /* The brush outline shows what a click will cover. */
   const brush = drag && isStroke(drag.kind) ? drag.kind : ui.tool;
-  if (ui.hover && !ui.pasting) {
+  if (ui.hover && !ui.pasting && ui.tool !== 'fill') {
     const cells = ui.size[brush] > 1 ? footprint(ui.hover, ui.size[brush], a) : [ui.hover];
     outline(rectOf(cells[0], cells[cells.length - 1]), theme.text);
+  }
+  /* Fill shows the area it would change; a marked gradient area stays outlined. */
+  scene.region = ui.region;
+  if (ui.tool === 'fill' && ui.hover && !ui.pasting && (!drag || drag.kind === 'fill')) {
+    scene.region = regionAt(a, ui.hover);
+    const what = fillValue();
+    if (!ui.fillGradient && what !== 'erase') for (const key of scene.region) scene.ghost.set(key, { id: what, alpha: .75 });
   }
   if (drag && drag.kind === 'shape') {
     const { r, cells } = shapeAt(drag);
@@ -135,6 +143,7 @@ function signature(scene, x0, y0, x1, y1) {
     if (blooms.has(key)) text += 'b' + grown(key).toFixed(2);
     for (const [kind, set] of grounds) if (set.has(key)) text += kind + around(k => set.has(k), x, y);
     if (planting && a.planted[key]) text += a.planted[key] === contentAt(a, key) ? '*' : '';
+    if (scene.region?.has(key)) text += 'r' + around(k => scene.region.has(k), x, y);
     const g = ghost.size && ghost.get(key);
     if (g) text += '~' + g.id + g.alpha;
     if (g && Object.hasOwn(GROUNDS, g.id)) text += around(k => ghost.get(k)?.id === g.id, x, y);
@@ -181,6 +190,19 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
     if (ghosted.has(item.id)) drawGroundCell(g, item.id, ghosted.get(item.id), x, y, x * s, y * s, s);
     else g.drawImage(sprite(item.id, scene.size), x * s, y * s, s, s);
     g.globalAlpha = 1;
+  }
+
+  if (scene.region) {
+    g.fillStyle = theme.accent;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (!scene.region.has(x + ',' + y)) continue;
+      /* One bar for every side that borders a cell outside the area. */
+      const px = x * s, py = y * s, out = (dx, dy) => !scene.region.has((x + dx) + ',' + (y + dy));
+      if (out(0, -1)) g.fillRect(px, py, s, 2);
+      if (out(0, 1)) g.fillRect(px, py + s - 2, s, 2);
+      if (out(-1, 0)) g.fillRect(px, py, 2, s);
+      if (out(1, 0)) g.fillRect(px + s - 2, py, 2, s);
+    }
   }
 
   for (const r of outlinesIn(scene, x0, y0, x1, y1)) {

@@ -35,6 +35,7 @@ export const HINTS = {
   move: 'Move: drag a flower, path or water to another cell. Drag inside a selected area to move the whole block.',
   erase: 'Erase: click or drag to remove flowers, path and water.',
   ground: 'Ground: click or drag to lay path or water. Shift-drag fills a rectangle. Right-click erases.',
+  fill: 'Fill: click or tap to fill the connected area of the same flower, path, water or empty cells. Right-click erases.',
   area: 'Select area: drag a rectangle for the colour organiser, to move, copy or mirror a block.',
   plant: 'Plant: tap or drag over cells you have planted in the game. Right-drag unmarks.'
 };
@@ -44,9 +45,10 @@ export function setTool(tool) {
   if (ui.tool !== tool) { closeInspect(); ui.lifted = null; showCallout(null); }
   ui.pasting = false;
   ui.tool = tool;
+  if (tool !== 'fill') ui.region = null;
   /* Shape and Fill follow what was chosen last: the flower brush or the ground. */
-  if (tool === 'paint') ui.material = 'flower';
-  if (tool === 'ground') ui.material = ui.ground;
+  if (tool === 'paint') ui.material = ui.fillWith = 'flower';
+  if (tool === 'ground') ui.material = ui.fillWith = ui.ground;
   for (const b of $('tools').children) {
     b.classList.toggle('on', b.dataset.tool === tool);
     b.setAttribute('aria-pressed', b.dataset.tool === tool);
@@ -69,7 +71,7 @@ export function renderAll() {
 }
 export function switchTo(id) {
   state.current = id;
-  ui.area = ui.cursor = ui.hover = ui.inspect = ui.highlight = ui.lifted = null;
+  ui.area = ui.region = ui.cursor = ui.hover = ui.inspect = ui.highlight = ui.lifted = null;
   ui.pasting = false;
   save(); renderAll();
 }
@@ -134,7 +136,7 @@ export function initToolbar() {
     const lost = Object.keys(arr().cells).filter(k => !inside(k)).length + groundCells(arr()).filter(k => !inside(k)).length;
     if (lost) closeSheet();
     if (lost && !await ask(`${lost} cell(s) fall outside the new size and will be removed. Continue?`)) return renderArrangements();
-    ui.area = ui.cursor = null;
+    ui.area = ui.region = ui.cursor = null;
     edit(a => {
       a.w = w; a.h = h;
       for (const k of Object.keys(a.cells)) if (!inside(k)) delete a.cells[k];
@@ -187,7 +189,7 @@ export function initToolbar() {
     closeSheet(); setTool('area'); renderOrganiser();
     toast('Drag across the grid to select an area.');
   };
-  $('orgWhole').onclick = () => { ui.area = null; renderGrid(); renderOrganiser(); };
+  $('orgWhole').onclick = () => { ui.area = ui.region = null; renderGrid(); renderOrganiser(); };
   $('filterSpecies').append(...SPECIES.map(name => el('option', { value: name, textContent: name })));
   $('filterSpecies').onchange = () => { renderList(); $('list').scrollTop = 0; };
   $('areaGradient').onclick = () => {

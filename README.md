@@ -33,6 +33,7 @@ With a mouse:
 On a touch screen:
 
 - Tap or drag to use the current tool
+- Fill changes the connected area of the same flower, path, water or empty cells; tick "Gradient" to lay a colour gradient into it
 - Long-press a flower for details
 - Move and zoom with two fingers
 - Move tool: tap to pick up, tap again to put down, or drag
@@ -42,7 +43,7 @@ Keyboard:
 | Key | Action |
 | --- | --- |
 | I, B, V, E | Inspect, Paint, Move, Erase |
-| S, P, M, G | Shape, Ground, Area, Plant |
+| S, F, P, M, G | Shape, Fill, Ground, Area, Plant |
 | Arrow keys, then Enter or Space | Move the grid cursor and use the tool (the grid must have the focus) |
 | Delete or Backspace | Erase the cell or the selected area (not in Plant mode; the grid must have the focus) |
 | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
