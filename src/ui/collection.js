@@ -11,7 +11,7 @@ import { closeInspect } from '../features/inspect.js';
 import { closeSheet } from './layout.js';
 import { renderAll, setTool } from './toolbar.js';
 import { sortFlowers } from '../core/sort.js';
-import { prefs } from './shell.js';
+import { prefs, savePrefs } from './shell.js';
 import { GROUNDS } from '../core/ground.js';
 
 export const glyphCache = new Map();
@@ -33,16 +33,40 @@ export function shownFlowers() {
     (mode === 'all' || (mode === 'owned' && owned.has(f.id)) || (mode === 'unowned' && !owned.has(f.id)) || (mode === 'breedable' && breedable(f))));
 }
 const justOwned = new Set();
+function toggleGroup(by, group) {
+  const list = $('list'), closed = prefs.collapsed[by];
+  prefs.collapsed[by] = closed.includes(group) ? closed.filter(g => g !== group) : [...closed, group];
+  savePrefs(); renderList();
+  const button = [...list.querySelectorAll('.fold')].find(b => b.dataset.group === group);
+  if (!button) return;
+  /* A heading stuck to the top may belong further up: scroll back to it, so the view does not jump. */
+  const head = button.parentElement;
+  head.style.position = 'static';
+  const above = list.getBoundingClientRect().top - head.getBoundingClientRect().top;
+  head.style.position = '';
+  if (above > 0) list.scrollTop -= above;
+  button.focus({ preventScroll: true });
+}
 export function renderList() {
   const list = $('list'), top = list.scrollTop, nodes = [];
   const by = prefs.atlasSort;
   /* Sorted by name the list has no headings. */
   const groupOf = by === 'species' ? f => f.species : by === 'rarity' ? f => RARITIES[f.rarity] : () => null;
-  let group = null;
+  /* A search or filter shows every match, whatever is folded. */
+  const filtering = Boolean($('search').value.trim() || $('filterSpecies').value) || $('filterOwned').value !== 'all';
+  let group = null, folded = false;
   for (const f of sortFlowers(shownFlowers(), by)) {
     if (groupOf(f) !== group) {
       group = groupOf(f);
       const all = FLOWERS.filter(x => groupOf(x) === groupOf(f)), have = all.filter(x => owned.has(x.id)).length;
+      folded = !filtering && Boolean(prefs.collapsed[by]?.includes(group));
+      const name = group;
+      const arrow = el('i', { className: 'arrow' });
+      arrow.setAttribute('aria-hidden', 'true');
+      const fold = el('button', { className: 'fold', disabled: filtering }, arrow, el('b', { textContent: name }));
+      fold.dataset.group = name;
+      fold.setAttribute('aria-expanded', !folded);
+      fold.onclick = () => toggleGroup(by, name);
       const toggle = el('button', { textContent: 'Tick', title: 'Tick or untick this group for the organiser' });
       toggle.onclick = () => {
         const every = all.every(x => ui.picked.has(x.id));
@@ -50,8 +74,9 @@ export function renderList() {
         $('orgSource').value = 'picked';
         renderList(); renderOrganiser();
       };
-      nodes.push(el('div', { className: 'species' }, el('b', { textContent: group }), el('span', { textContent: `${have}/${all.length}` }), toggle));
+      nodes.push(el('div', { className: 'species' }, fold, el('span', { textContent: `${have}/${all.length}` }), toggle));
     }
+    if (folded) continue;
     const tick = el('input', { type: 'checkbox', checked: ui.picked.has(f.id), title: 'Include in colour organiser' });
     tick.setAttribute('aria-label', 'Tick ' + f.name);
     tick.onclick = e => e.stopPropagation();

@@ -12,7 +12,7 @@ import { SORTS } from '../core/sort.js';
 import { PRESETS } from '../colour/theme.js';
 
 const PREFS_KEY = 'bloomGrid.ui';
-export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', tourSeen: false, theme: 'dark', custom: { bg: '#101214', accent: '#8fd18a' } };
+export const prefs = { left: true, right: true, panel: 'gradient', atlasSort: 'species', tallySort: 'species', collapsed: { species: [], rarity: [] }, tourSeen: false, theme: 'dark', custom: { bg: '#101214', accent: '#8fd18a' } };
 
 export function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* a convenience only */ }
@@ -88,6 +88,10 @@ export function initShell() {
     if (stored.custom && isColor(stored.custom.bg) && isColor(stored.custom.accent)) prefs.custom = { bg: stored.custom.bg, accent: stored.custom.accent };
     if (stored.theme === 'custom' || Object.hasOwn(PRESETS, stored.theme)) prefs.theme = stored.theme;
     for (const key of ['atlasSort', 'tallySort']) if (SORTS.includes(stored[key])) prefs[key] = stored[key];
+    for (const key of ['species', 'rarity']) {
+      const list = stored.collapsed?.[key];
+      if (Array.isArray(list)) prefs.collapsed[key] = list.filter(v => typeof v === 'string');
+    }
   } else if (window.innerWidth < 950) prefs.right = false;
   apply();
   $('filterToggle').onclick = () => {
