@@ -133,12 +133,14 @@ export function renderBrushChip() {
   if (ground) {
     chip.querySelector('.gem').className = 'gem ground-swatch ' + ui.material;
     chip.title = chip.querySelector('.label').textContent = ground.label;
+    chip.setAttribute('aria-label', 'Placing ' + ground.label.toLowerCase() + ', open the collection');
     return;
   }
   chip.querySelector('img').src = glyphURL(f);
-  chip.querySelector('.gem').className = 'gem q' + f.rarity;
-  chip.title = `${f.name} - ${RARITIES[f.rarity]}`;
-  chip.querySelector('.label').textContent = f.name + (owned.has(f.id) ? '' : ' (unowned)');
+  chip.querySelector('.gem').className = 'gem q' + f.rarity + (owned.has(f.id) ? '' : ' unowned');
+  chip.title = `${f.name} - ${RARITIES[f.rarity]}${owned.has(f.id) ? '' : ' (unowned)'}`;
+  chip.setAttribute('aria-label', 'Current flower: ' + chip.title + ', open the collection');
+  chip.querySelector('.label').textContent = f.name;
 }
 let chainOpen = false;
 export function renderDetail() {

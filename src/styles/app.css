@@ -235,6 +235,8 @@ tr.missing td:nth-child(2) { color: var(--warn); }
 .gem.small { width: 24px; height: 24px; border-radius: 6px; border-width: 1.5px; }
 .gem.big { width: 56px; height: 56px; border-radius: 12px; }
 #brushChip .gem { width: 28px; height: 28px; border-radius: 7px; }
+#brushChip .gem.unowned { border-style: dashed; }
+#brushChip .gem.unowned img { opacity: .6; }
 .tag { color: var(--q); font-size: 11px; font-weight: 600; white-space: nowrap; }
 /* Gradient chips are filled with the petal colour, so their border carries the rarity. */
 .chips .chip, .end-label .chip[class*=" q"] { border: 2px solid var(--q); }
@@ -403,8 +405,9 @@ button:active:not(:disabled) { transform: scale(.94); }
   #tools .lbl { position: static; width: auto; height: auto; clip-path: none; }
   #tools .ico { width: 22px; height: 22px; }
   #actions { flex: 1; border: 0; padding: 0; }
-  #brushChip { flex: 1; height: 44px; margin: 0; padding: 0 8px; justify-content: flex-start; background: var(--bg); }
-  #brushChip .label { max-width: none; flex: 1; text-align: left; }
+  /* Too narrow for flower names, so only the symbol is shown. */
+  #brushChip { flex: none; width: 48px; height: 44px; margin: 0 auto 0 0; padding: 0; justify-content: center; background: var(--bg); }
+  #brushChip .label { display: none; }
   #undo, #redo, #panelBtn { width: 40px; }
 
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; height: 80vh; height: 80dvh; z-index: 10; background: var(--panel); border: 0; border-top: 1px solid var(--ring); border-radius: 16px 16px 0 0; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); padding-bottom: env(safe-area-inset-bottom); }
