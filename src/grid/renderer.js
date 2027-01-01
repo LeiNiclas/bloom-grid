@@ -76,7 +76,7 @@ function buildScene() {
   const single = (c, color, dash) => outline({ x: c.x, y: c.y, w: 1, h: 1 }, color, dash);
 
   if ($('showPairs').checked) for (const p of breedingPairs(a)) outline(rectOf(p, { x: p.nx, y: p.ny }), theme.pair);
-  if (ui.area) outline(ui.area, theme.accent, [6, 4]);
+  if (ui.area) outline(ui.area, theme.accentText, [6, 4]);
   const drag = ui.drag;
   if (drag && drag.kind === 'move' && ui.hover) {
     const dx = ui.hover.x - drag.from.x, dy = ui.hover.y - drag.from.y;
