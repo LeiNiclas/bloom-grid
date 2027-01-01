@@ -3,7 +3,8 @@ import { $, el } from '../core/dom.js';
 import { owned } from '../core/state.js';
 import { phone, ui } from '../core/ui.js';
 import { BREEDING, BY_ID, SHOP_SPECIES, SPECIES, UNCONFIRMED } from '../data/flowers.js';
-import { breedingPath } from '../core/breeding-path.js';
+import { breedingPath, gridPath } from '../core/breeding-path.js';
+import { sortFlowers } from '../core/sort.js';
 import { startPaste } from '../features/clipboard.js';
 import { closeInspect } from '../features/inspect.js';
 import { pickFlower, setOwned } from './collection.js';
@@ -79,6 +80,25 @@ export function renderBreeding() {
   if (!nodes.length) nodes.push(el('p', { className: 'hint', textContent: filter === 'ready'
     ? 'Nothing is ready to breed. Mark the flowers you have as owned.' : 'You have every bred colour here.' }));
   $('breedList').replaceChildren(...nodes);
+}
+
+/* The "This grid" tab: the flowers on the grid that are not owned, and the crosses for all of them.
+   `ids` are the flowers placed on the grid. Hidden when nothing is missing. */
+export function renderGridNeeds(ids) {
+  const box = $('gridNeeds');
+  const missing = sortFlowers(ids.filter(id => !isOwned(id)).map(id => BY_ID.get(id)), 'species').map(f => f.id);
+  if (!missing.length) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const name = id => BY_ID.get(id).name, { steps, base } = gridPath(missing, isOwned);
+  const items = steps.map(s => el('li', { textContent: `${name(s.a)} + ${name(s.b)} = ${name(s.child)}` + (UNCONFIRMED.has(s.child) ? ' - unconfirmed pair' : '') }));
+  box.hidden = false;
+  box.replaceChildren(
+    el('div', { className: 'species' }, el('b', { textContent: 'Missing for this grid' }), el('span', { textContent: `${missing.length} colour${missing.length > 1 ? 's' : ''}` })),
+    base.length ? el('p', { className: 'hint base', textContent: 'Get first: ' + base.map(name).join(', ') }) : '',
+    steps.length ? el('details', { className: 'path', open: true }, el('summary', { textContent: `${steps.length} cross${steps.length > 1 ? 'es' : ''} to get them, in this order` }), el('ol', {}, ...items)) : '');
 }
 
 export function initBreeding() {

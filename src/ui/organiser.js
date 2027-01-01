@@ -11,6 +11,7 @@ import { toast } from './dialogs.js';
 import { isPlanted, progress } from '../features/planting.js';
 import { closeSheet } from './layout.js';
 import { glyphURL } from './collection.js';
+import { renderGridNeeds } from './breeding.js';
 import { edit, step } from '../core/history.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
@@ -184,6 +185,7 @@ export function renderOrganiser() {
 export function renderTally() {
   const counts = new Map();
   for (const id of Object.values(arr().cells)) counts.set(id, (counts.get(id) || 0) + 1);
+  renderGridNeeds([...counts.keys()]);
   $('tallySort').parentElement.hidden = !counts.size;
   if (!counts.size) return $('tally').replaceChildren(el('p', { className: 'hint', textContent: 'The grid is empty.' }));
   const ids = sortFlowers([...counts.keys()].map(id => BY_ID.get(id)), prefs.tallySort).map(f => f.id);
