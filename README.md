@@ -1,4 +1,4 @@
-# Bloom Grid
+# <img src="docs/banner.png" alt="Bloom Grid" width="100%">
 
 An unofficial flower layout planner for the game Petit Planet. Plan garden beds, blend colours,
 work out what to breed next and tick off what you have planted.
