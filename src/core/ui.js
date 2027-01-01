@@ -22,6 +22,7 @@ export const ui = {
   region: null,       /* the connected area marked for a gradient, a Set of cell keys */
   material: 'flower', /* what Shape and Fill place: 'flower' (the brush), 'path' or 'water' */
   shape: { kind: 'rect', filled: true, width: 1, dir: 'up', square: false },
+  select: { kind: 'rect', dir: 'up', square: false }, /* what the Area tool drags out */
   plantOpen: null /* null: open on desktop, closed on phones */
 };
 export const phone = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');

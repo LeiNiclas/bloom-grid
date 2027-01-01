@@ -1,4 +1,4 @@
-import { AXIS, bloom, board, cellKey, inRect, rectOf, renderGrid, scheduleRender } from '../grid/renderer.js';
+import { AXIS, bloom, board, cellKey, rectOf, renderGrid, scheduleRender } from '../grid/renderer.js';
 import { arr } from '../core/state.js';
 import { footprint, shapeCells } from '../core/shapes.js';
 import { phone, ui } from '../core/ui.js';
@@ -9,7 +9,7 @@ import { toast } from '../ui/dialogs.js';
 import { renderOrganiser } from '../ui/organiser.js';
 import { openSheet } from '../ui/layout.js';
 import { GROUNDS } from '../core/ground.js';
-import { cellOf, regionAt } from '../core/region.js';
+import { areaCells, cellOf, inArea, regionAt } from '../core/region.js';
 import { showPanel } from '../ui/shell.js';
 import { t } from '../core/i18n.js';
 
@@ -62,18 +62,28 @@ export function dab(c, tool, a = arr()) {
     place(a, p, what);
   }
 }
-/* The box a shape drag spans and the cells it fills. */
-export function shapeAt(d) {
+/* The box a drag spans, as wide as it is high if asked for. */
+function dragBox(d, square) {
   const a = arr();
   let { x, y } = d.to;
-  if (ui.shape.square || d.shift) {
+  if (square || d.shift) {
     const sx = x < d.from.x ? -1 : 1, sy = y < d.from.y ? -1 : 1;
     const side = Math.min(Math.max(Math.abs(x - d.from.x), Math.abs(y - d.from.y)),
       sx < 0 ? d.from.x : a.w - 1 - d.from.x, sy < 0 ? d.from.y : a.h - 1 - d.from.y);
     x = d.from.x + sx * side; y = d.from.y + sy * side;
   }
-  const r = rectOf(d.from, { x, y });
+  return rectOf(d.from, { x, y });
+}
+/* The box a shape drag spans and the cells it fills. */
+export function shapeAt(d) {
+  const r = dragBox(d, ui.shape.square);
   return { r, cells: shapeCells(r.w, r.h, ui.shape).map(([i, j]) => ({ x: r.x + i, y: r.y + j })) };
+}
+/* The selection an Area drag spans. */
+function areaAt(d) {
+  const r = dragBox(d, ui.select.square);
+  if (ui.select.kind !== 'rect') r.mask = new Set(shapeCells(r.w, r.h, ui.select).map(String));
+  return r;
 }
 /* All cells on a line, so fast drags leave no gaps. */
 export function line(p, q) {
@@ -87,11 +97,11 @@ export function cellAt(e) {
   return x >= 0 && y >= 0 && x < a.w && y < a.h ? { x, y } : null;
 }
 export const itemsFor = c => {
-  const a = arr(), block = Boolean(ui.area) && inRect(c, ui.area);
+  const a = arr(), block = inArea(c, ui.area);
   const ground = Object.entries(GROUNDS).flatMap(([kind, { list }]) => a[list].map(key => [key, kind]));
   const items = [...Object.entries(a.cells), ...ground].filter(([k]) => {
     const [x, y] = k.split(',').map(Number);
-    return block ? inRect({ x, y }, ui.area) : x === c.x && y === c.y;
+    return block ? inArea({ x, y }, ui.area) : x === c.x && y === c.y;
   });
   return { block, items };
 };
@@ -107,7 +117,10 @@ export function beginStroke(c, { erase = false, rect = false } = {}) {
     /* The first cell decides whether this stroke marks or unmarks. */
     ui.drag = { kind: 'plant', last: c, before: { ...a.planted }, value: erase ? false : !isPlanted(a, cellKey(c)) };
     markPlanted(c, ui.drag.value);
-  } else if (tool === 'area') { ui.area = rectOf(c, c); ui.drag = { kind: 'area', from: c }; }
+  } else if (tool === 'area') {
+    ui.drag = { kind: 'area', from: c, to: c, shift: rect };
+    ui.area = areaAt(ui.drag);
+  }
   else if ((tool === 'paint' || tool === 'ground') && rect) { ui.area = rectOf(c, c); ui.drag = { kind: 'rect', from: c }; }
   else if (tool === 'move') {
     const { block, items } = itemsFor(c);
@@ -126,7 +139,8 @@ export function beginStroke(c, { erase = false, rect = false } = {}) {
 export function extendStroke(c) {
   const d = ui.drag;
   if (!d || !c) return;
-  if (d.kind === 'area' || d.kind === 'rect') ui.area = rectOf(d.from, c);
+  if (d.kind === 'area') { d.to = c; ui.area = areaAt(d); }
+  if (d.kind === 'rect') ui.area = rectOf(d.from, c);
   if (d.kind === 'plant') {
     for (const p of line(d.last, c)) markPlanted(p, d.value);
     d.last = c;
@@ -180,7 +194,7 @@ export function endDrag(cancelled) {
   if (d.kind === 'rect') {
     const r = ui.area;
     ui.area = null;
-    if (!cancelled) edit(a => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) place(a, { x, y }, material()); });
+    if (!cancelled) edit(a => areaCells(r).forEach(c => place(a, c, material())));
   }
   if (d.kind === 'move' && !cancelled && ui.hover) moveItems(d.items, d.block, ui.hover.x - d.from.x, ui.hover.y - d.from.y);
   renderOrganiser(); renderGrid();

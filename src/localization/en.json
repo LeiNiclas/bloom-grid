@@ -243,7 +243,7 @@
   "hint.erase": "Erase: click or drag to remove flowers, path and water.",
   "hint.ground": "Ground: click or drag to lay path or water. Shift-drag fills a rectangle. Right-click erases.",
   "hint.fill": "Fill: click or tap to fill the connected area of the same flower, path, water or empty cells. Right-click erases.",
-  "hint.area": "Select area: drag a rectangle for the colour organiser, to move, copy or mirror a block.",
+  "hint.area": "Select area: drag a rectangle, ellipse or triangle for the colour organiser, to move, copy or mirror a block.",
   "hint.plant": "Plant: tap or drag over cells you have planted in the game. Right-drag unmarks.",
   "tool.label": "Tool: {name}",
   "garden.newPrompt": "Name of the new arrangement",

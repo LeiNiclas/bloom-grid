@@ -1,4 +1,4 @@
-/* Connected areas for the Fill tool. No DOM access. */
+/* Connected areas for the Fill tool and the cells of a selection. No DOM access. */
 import { GROUNDS } from './ground.js';
 
 /*
@@ -20,6 +20,17 @@ export function regionAt(a, start) {
     }
   }
   return seen;
+}
+/*
+ * A selection is a box { x, y, w, h }. Unless it is a plain rectangle, `mask` holds the keys of
+ * the cells that belong to it, counted from the top left corner of the box.
+ */
+export const inArea = (c, r) => Boolean(r) && c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h
+  && (!r.mask || r.mask.has((c.x - r.x) + ',' + (c.y - r.y)));
+export function areaCells(r) {
+  const cells = [];
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (inArea({ x, y }, r)) cells.push({ x, y });
+  return cells;
 }
 export const cellOf = key => { const [x, y] = key.split(',').map(Number); return { x, y }; };
 /* The smallest rectangle around a set of keys. */

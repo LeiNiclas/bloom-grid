@@ -7,10 +7,11 @@ import { renderOrganiser } from './organiser.js';
 
 export function renderToolOptions() {
   const brush = ui.tool === 'paint' || ui.tool === 'erase' || ui.tool === 'ground';
-  $('toolOptions').hidden = !brush && ui.tool !== 'shape' && ui.tool !== 'fill';
+  $('toolOptions').hidden = !brush && ui.tool !== 'shape' && ui.tool !== 'fill' && ui.tool !== 'area';
   $('fillOptions').hidden = ui.tool !== 'fill';
   $('sizeOptions').hidden = !brush;
   $('shapeOptions').hidden = ui.tool !== 'shape';
+  $('selectOptions').hidden = ui.tool !== 'area';
   $('groundPanel').hidden = ui.tool !== 'ground';
   const mark = (attr, value) => {
     for (const b of document.querySelectorAll(`[data-${attr}]`)) {
@@ -31,6 +32,8 @@ export function renderToolOptions() {
   mark('fill', ui.shape.filled ? 'filled' : 'outline');
   $('shapeWidthLabel').hidden = ui.shape.filled;
   $('shapeDir').hidden = ui.shape.kind !== 'triangle';
+  mark('select', ui.select.kind);
+  $('selectDir').hidden = ui.select.kind !== 'triangle';
 }
 
 export function initToolOptions() {
@@ -43,6 +46,9 @@ export function initToolOptions() {
   $('fillGradient').onchange = () => { ui.fillGradient = $('fillGradient').checked; ui.region = null; renderToolOptions(); renderOrganiser(); renderGrid(); };
   on('[data-shape]', d => { ui.shape.kind = d.shape; });
   on('[data-fill]', d => { ui.shape.filled = d.fill === 'filled'; });
+  on('[data-select]', d => { ui.select.kind = d.select; });
+  $('selectDir').onchange = () => { ui.select.dir = $('selectDir').value; };
+  $('selectSquare').onchange = () => { ui.select.square = $('selectSquare').checked; };
   $('groundOverwrite').onchange = () => { ui.overwrite = $('groundOverwrite').checked; };
   $('shapeWidth').onchange = () => { ui.shape.width = Number($('shapeWidth').value); };
   $('shapeDir').onchange = () => { ui.shape.dir = $('shapeDir').value; };

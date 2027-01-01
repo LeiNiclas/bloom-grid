@@ -1,3 +1,4 @@
+import { areaCells } from '../core/region.js';
 import { AXIS, board, cellKey, renderGrid, scheduleRender, showCallout } from '../grid/renderer.js';
 import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, fillAt, isStroke, extendStroke, setContent, tapMove } from './editing.js';
 import { ui } from '../core/ui.js';
@@ -166,7 +167,7 @@ export function initInput() {
     if (ui.tool === 'inspect') showCallout(c, e.clientX, e.clientY);
     if (!c) { $('status').textContent = toolHint(); if (moved) scheduleRender(); return; }
     if (!moved) return;
-    if (ui.drag?.kind === 'shape') ui.drag.shift = e.shiftKey;
+    if (ui.drag?.kind === 'shape' || ui.drag?.kind === 'area') ui.drag.shift = e.shiftKey;
     extendStroke(c);
     $('status').textContent = describeCell(c);
     scheduleRender();
@@ -195,7 +196,7 @@ export function initInput() {
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.tool !== 'plant') {
       edit(b => {
         if (!ui.area) return eraseAt(b, c);
-        for (let y = ui.area.y; y < ui.area.y + ui.area.h; y++) for (let x = ui.area.x; x < ui.area.x + ui.area.w; x++) eraseAt(b, { x, y });
+        areaCells(ui.area).forEach(p => eraseAt(b, p));
       });
     } else return;
     e.preventDefault();

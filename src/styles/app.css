@@ -104,10 +104,10 @@ aside { background: var(--panel); overflow: auto; min-height: 0; }
 .seg { display: inline-flex; gap: 2px; }
 .seg button { min-width: 36px; min-height: 30px; padding: 3px 8px; }
 #groundPanel > button { font-size: 12px; }
-#shapeOptions label.check:has(#shapeSquare) { position: relative; justify-content: center; min-width: 36px; min-height: 30px; border-radius: 8px; }
-#shapeSquare { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-#shapeOptions label.check:has(#shapeSquare:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-#shapeOptions label.check:has(#shapeSquare:focus-visible) { outline: 2px solid var(--accent); }
+.options label.check.ratio { position: relative; justify-content: center; min-width: 36px; min-height: 30px; border-radius: 8px; }
+.ratio input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.options label.check.ratio:has(:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.options label.check.ratio:has(:focus-visible) { outline: 2px solid var(--accent); }
 
 /* Tool dock: on wide screens it floats in the same stack */
 #toolbar { display: flex; align-items: center; gap: 8px; padding: 6px; }
@@ -407,7 +407,7 @@ button:active:not(:disabled) { transform: scale(.94); }
   #float { bottom: 8px; left: 6px; right: 6px; }
   .pill button { min-height: 38px; }
   .seg button { min-width: 38px; }
-  #shapeOptions label.check:has(#shapeSquare) { min-width: 40px; min-height: 38px; }
+  .options label.check.ratio { min-width: 40px; min-height: 38px; }
   .options { gap: 4px 6px; }
   .options select { min-height: 38px; }
   #areaBar > span:first-child { flex-basis: 100%; text-align: center; }

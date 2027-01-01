@@ -1,3 +1,4 @@
+import { areaCells } from '../core/region.js';
 import { $, el } from '../core/dom.js';
 import { MAX_SIDE, arr, newArrangement, owned, save, state, uid } from '../core/state.js';
 import { edit, hist, step, undoStacks } from '../core/history.js';
@@ -91,10 +92,7 @@ export function zoomToFit(whole) {
   /* On a phone keep cells big enough to hit; "Fit" can still show the whole grid. */
   zoom(phone.matches && !whole ? Math.max(30, fit) : fit);
 }
-export const eachInArea = fn => edit(a => {
-  const r = ui.area;
-  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) fn(a, { x, y });
-});
+export const eachInArea = fn => edit(a => areaCells(ui.area).forEach(c => fn(a, c)));
 
 export function initToolbar() {
   $('arrSelect').onchange = e => switchTo(e.target.value);

@@ -176,7 +176,14 @@
             <select id="shapeDir" aria-label="Triangle direction" data-i18n-label="ui.triangleDirection">
               <option value="up" data-i18n="ui.up">Up</option><option value="down" data-i18n="ui.down">Down</option><option value="left" data-i18n="ui.left">Left</option><option value="right" data-i18n="ui.right">Right</option>
             </select>
-            <label class="check" title="Same width and height" data-i18n-title="ui.sameWidthAndHeight"><input type="checkbox" id="shapeSquare"> 1:1</label>
+            <label class="check ratio" title="Same width and height" data-i18n-title="ui.sameWidthAndHeight"><input type="checkbox" id="shapeSquare"> 1:1</label>
+          </div>
+          <div class="options" id="selectOptions" hidden>
+            <span class="seg"><button data-select="rect" data-icon="rect" title="Rectangle" data-i18n-title="ui.rectangle"></button><button data-select="ellipse" data-icon="ellipse" title="Ellipse" data-i18n-title="ui.ellipse"></button><button data-select="triangle" data-icon="triangle" title="Triangle" data-i18n-title="ui.triangle"></button></span>
+            <select id="selectDir" aria-label="Triangle direction" data-i18n-label="ui.triangleDirection">
+              <option value="up" data-i18n="ui.up">Up</option><option value="down" data-i18n="ui.down">Down</option><option value="left" data-i18n="ui.left">Left</option><option value="right" data-i18n="ui.right">Right</option>
+            </select>
+            <label class="check ratio" title="Same width and height" data-i18n-title="ui.sameWidthAndHeight"><input type="checkbox" id="selectSquare"> 1:1</label>
           </div>
         </div>
       </div>

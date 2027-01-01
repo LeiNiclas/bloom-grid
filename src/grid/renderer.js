@@ -16,7 +16,7 @@ import { colorOf } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
 import { breedingPairs, drawFlowerCell, drawGroundCell } from './draw.js';
 import { contentAt, renderPlantBar } from '../features/planting.js';
-import { regionAt } from '../core/region.js';
+import { inArea, regionAt } from '../core/region.js';
 import { GROUNDS, groundAt, groundCells } from '../core/ground.js';
 import { t } from '../core/i18n.js';
 
@@ -73,7 +73,7 @@ function buildScene() {
     skin: [...owned].join() + JSON.stringify(state.colors) + theme.key,
     outlines: [], ghost: new Map()
   };
-  const outline = (r, color, dash) => scene.outlines.push({ x: r.x, y: r.y, w: r.w, h: r.h, color, dash });
+  const outline = (r, color, dash) => scene.outlines.push({ x: r.x, y: r.y, w: r.w, h: r.h, mask: r.mask, color, dash });
   const single = (c, color, dash) => outline({ x: c.x, y: c.y, w: 1, h: 1 }, color, dash);
 
   if ($('showPairs').checked) for (const p of breedingPairs(a)) outline(rectOf(p, { x: p.nx, y: p.ny }), theme.pair);
@@ -100,7 +100,7 @@ function buildScene() {
       const [x, y] = key.split(',').map(Number);
       scene.ghost.set((at.x + x) + ',' + (at.y + y), { id, alpha: .75 });
     }
-    outline({ x: at.x, y: at.y, w: Math.min(block.w, a.w - at.x), h: Math.min(block.h, a.h - at.y) }, theme.select, [6, 4]);
+    outline({ x: at.x, y: at.y, w: Math.min(block.w, a.w - at.x), h: Math.min(block.h, a.h - at.y), mask: block.mask }, theme.select, [6, 4]);
   }
   if (ui.inspect) single(ui.inspect, theme.select);
   /* The brush outline shows what a click will cover. */
@@ -150,7 +150,11 @@ function signature(scene, x0, y0, x1, y1) {
     if (g && Object.hasOwn(GROUNDS, g.id)) text += around(k => ghost.get(k)?.id === g.id, x, y);
     text += ';';
   }
-  for (const r of outlinesIn(scene, x0, y0, x1, y1)) text += `[${r.x},${r.y},${r.w},${r.h},${r.color},${r.dash}]`;
+  for (const r of outlinesIn(scene, x0, y0, x1, y1)) {
+    text += `[${r.x},${r.y},${r.w},${r.h},${r.color},${r.dash}]`;
+    /* The neighbouring cells count too: they decide where the edge of a shape runs. */
+    if (r.mask) for (let y = y0 - 1; y <= y1; y++) for (let x = x0 - 1; x <= x1; x++) text += +inArea({ x, y }, r);
+  }
   return text;
 }
 
@@ -209,7 +213,19 @@ function drawTile(tile, scene, x0, y0, x1, y1) {
   for (const r of outlinesIn(scene, x0, y0, x1, y1)) {
     g.strokeStyle = r.color; g.lineWidth = 2;
     g.setLineDash(r.dash || []);
-    g.strokeRect(r.x * s + 1, r.y * s + 1, r.w * s - 2, r.h * s - 2);
+    if (!r.mask) { g.strokeRect(r.x * s + 1, r.y * s + 1, r.w * s - 2, r.h * s - 2); continue; }
+    g.beginPath();
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (!inArea({ x, y }, r)) continue;
+      /* One line for every side that borders a cell outside the shape. */
+      const side = (dx, dy, px, py, qx, qy) => {
+        if (inArea({ x: x + dx, y: y + dy }, r)) return;
+        g.moveTo(x * s + px, y * s + py); g.lineTo(x * s + qx, y * s + qy);
+      };
+      side(0, -1, 0, 1, s, 1); side(0, 1, 0, s - 1, s, s - 1);
+      side(-1, 0, 1, 0, 1, s); side(1, 0, s - 1, 0, s - 1, s);
+    }
+    g.stroke();
   }
   g.setLineDash([]);
 }

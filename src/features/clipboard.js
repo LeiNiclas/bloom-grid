@@ -15,6 +15,7 @@ import { t } from '../core/i18n.js';
 export function copyRect(r) {
   const a = arr(), cells = {}, paths = [], water = [];
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
+    if (r.mask && !r.mask.has(x + ',' + y)) continue;
     const from = (r.x + x) + ',' + (r.y + y);
     if (a.cells[from]) cells[x + ',' + y] = a.cells[from];
     else {
@@ -22,7 +23,7 @@ export function copyRect(r) {
       if (kind) (kind === 'water' ? water : paths).push(x + ',' + y);
     }
   }
-  return { w: r.w, h: r.h, cells, paths, water };
+  return { w: r.w, h: r.h, mask: r.mask, cells, paths, water };
 }
 /* 'h' mirrors left and right, 'v' top and bottom, 'r' turns clockwise. */
 export function turned(block, how) {
@@ -34,15 +35,17 @@ export function turned(block, how) {
   return {
     w: how === 'r' ? h : w, h: how === 'r' ? w : h,
     cells: Object.fromEntries(Object.entries(block.cells).map(([key, id]) => [move(key), id])),
+    mask: block.mask && new Set([...block.mask].map(move)),
     paths: block.paths.map(move), water: block.water.map(move)
   };
 }
-/* The block replaces everything in its rectangle; parts outside the grid are dropped. */
+/* The block replaces everything in its rectangle, or in its mask if it has one; parts outside the grid are dropped. */
 export function stampBlock(block, at) {
   const ground = new Map(Object.entries(GROUNDS).flatMap(([kind, { list }]) => block[list].map(key => [key, kind])));
   let replaced = 0, clipped = 0;
   const changed = edit(a => {
     for (let y = 0; y < block.h; y++) for (let x = 0; x < block.w; x++) {
+      if (block.mask && !block.mask.has(x + ',' + y)) continue;
       const key = x + ',' + y, id = block.cells[key], c = { x: at.x + x, y: at.y + y };
       if (c.x >= a.w || c.y >= a.h) { if (id || ground.has(key)) clipped++; continue; }
       const before = a.cells[cellKey(c)];
@@ -87,6 +90,10 @@ export function mirrorArea(down) {
   const block = turned(copyRect(r), down ? 'v' : 'h');
   /* Select both halves, so the other direction can be mirrored next. */
   ui.area = down ? { ...r, h: r.h * 2 } : { ...r, w: r.w * 2 };
+  if (r.mask) ui.area.mask = new Set([...r.mask, ...[...block.mask].map(key => {
+    const [x, y] = key.split(',').map(Number);
+    return (down ? [x, y + r.h] : [x + r.w, y]).join(',');
+  })]);
   stampBlock(block, at);
   renderGrid();
 }

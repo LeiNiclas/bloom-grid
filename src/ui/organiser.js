@@ -3,7 +3,7 @@ import { $, el } from '../core/dom.js';
 import { arr, owned } from '../core/state.js';
 import { phone, ui } from '../core/ui.js';
 import { BY_ID, FLOWERS, SPECIES, RARITIES, speciesName } from '../data/flowers.js';
-import { inRect, renderGrid } from '../grid/renderer.js';
+import { renderGrid } from '../grid/renderer.js';
 import { blendIds, compressIds, spread } from '../colour/gradient.js';
 import { colorOf, sortColors } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
@@ -17,7 +17,7 @@ import { edit, step } from '../core/history.js';
 import { sortFlowers } from '../core/sort.js';
 import { prefs } from './shell.js';
 import { groundAt, groundCells } from '../core/ground.js';
-import { boundsOf, cellOf } from '../core/region.js';
+import { boundsOf, cellOf, inArea } from '../core/region.js';
 import { t } from '../core/i18n.js';
 
 export const sourceIds = () => {
@@ -28,7 +28,7 @@ export const sourceIds = () => {
   else ids = [...new Set(Object.entries(a.cells).filter(([k]) => {
     if (src === 'grid') return true;
     const [x, y] = k.split(',').map(Number);
-    return ui.region ? ui.region.has(k) : inRect({ x, y }, ui.area);
+    return ui.region ? ui.region.has(k) : inArea({ x, y }, ui.area);
   }).map(e => e[1]))];
   /* "All flowers" has its own box in plain sight, ticked at first; the other sources use the one under More options. */
   return $(src === 'all' ? 'orgOwnedAll' : 'orgOwned').checked ? ids.filter(id => owned.has(id)) : ids;
@@ -42,7 +42,7 @@ export function gradientSteps(a, r, pattern, only) {
   const ground = new Set(groundCells(a)), cells = [];
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
     const key = (r.x + x) + ',' + (r.y + y);
-    if (only ? only.has(key) : !ground.has(key)) cells.push({ x, y });
+    if (only ? only.has(key) : !ground.has(key) && (!r.mask || r.mask.has(x + ',' + y))) cells.push({ x, y });
   }
   if (pattern === 'snake') {
     cells.sort((p, q) => p.y - q.y || (p.y % 2 ? q.x - p.x : p.x - q.x));
@@ -149,6 +149,7 @@ export function drawMiniPreview(plan) {
   g.fillRect(0, 0, mini.width, mini.height);
   for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
     const key = (r.x + x) + ',' + (r.y + y), id = plan.cells[key];
+    if (r.mask && !r.mask.has(x + ',' + y)) continue;
     const kind = !id && groundAt(a, key);
     if (!id && !kind) continue;
     g.fillStyle = id ? colorOf(BY_ID.get(id)) : theme[kind];
@@ -230,7 +231,7 @@ export function initOrganiser() {
       /* A filled area may be path or water, which the gradient replaces. */
       for (const key of ui.region || Object.keys(a.cells)) {
         if (ui.region) { if (a.cells[key]) replaced++; eraseAt(a, cellOf(key)); }
-        else if (inRect(cellOf(key), plan.r)) { delete a.cells[key]; replaced++; }
+        else if (inArea(cellOf(key), plan.r)) { delete a.cells[key]; replaced++; }
       }
       Object.assign(a.cells, plan.cells);
     });

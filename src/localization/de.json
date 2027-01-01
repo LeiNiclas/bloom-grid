@@ -243,7 +243,7 @@
   "hint.erase": "Radieren: klicken oder ziehen, um Blumen, Wege und Wasser zu entfernen.",
   "hint.ground": "Boden: klicken oder ziehen, um Wege oder Wasser zu legen. Umschalt-Ziehen füllt ein Rechteck. Rechtsklick radiert.",
   "hint.fill": "Füllen: klicken oder tippen füllt den zusammenhängenden Bereich gleicher Blumen, Wege, Wasser oder leerer Felder. Rechtsklick radiert.",
-  "hint.area": "Bereich wählen: ein Rechteck ziehen, für den Farbverlauf oder um einen Block zu bewegen, zu kopieren oder zu spiegeln.",
+  "hint.area": "Bereich wählen: ein Rechteck, eine Ellipse oder ein Dreieck ziehen, für den Farbverlauf oder um einen Block zu bewegen, zu kopieren oder zu spiegeln.",
   "hint.plant": "Pflanzen: über Felder tippen oder ziehen, die du im Spiel bepflanzt hast. Rechts ziehen hebt die Markierung auf.",
   "tool.label": "Werkzeug: {name}",
   "garden.newPrompt": "Name des neuen Gartens",

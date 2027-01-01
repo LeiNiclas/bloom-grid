@@ -28,7 +28,7 @@ Then open `dist-single/index.html` in your browser. It is a single standalone fi
 - Paint, move, erase, inspect, and brush sizes from 1x1 to 3x3
 - Shapes: rectangle, ellipse or triangle, filled or outlined
 - Fill tool for connected areas
-- Area selection: fill, erase, copy, paste, mirror, flip and rotate
+- Area selection as rectangle, ellipse or triangle: fill, erase, copy, paste, mirror, flip and rotate
 - Ground tool: lay path and water like flowers, with an "Overwrite flowers" switch
 - Undo and redo
 

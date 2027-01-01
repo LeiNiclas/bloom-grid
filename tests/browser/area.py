@@ -106,6 +106,17 @@ with sync_playwright() as p:
     ev(f"importData({json.dumps(data)})"); check('bad marks dropped', ev('Object.keys(arr().planted).length') == 0)
     ev("switchTo(state.arrangements[0].id)"); pg.keyboard.press('g'); pg.click('#plantReset'); check('reset', ev('progress().done') == 0)
     pg.click('#toast button'); check('reset undo', ev('progress().done') == 3)
+    # elliptical and triangular selections only touch the cells inside the shape
+    ev("edit(a=>{a.w=16;a.h=12;a.cells={};a.paths=[];a.water=[]}); ui.area=ui.region=null; endPaste(); renderAll()")
+    pg.click('[data-tool=area]'); pg.click('[data-select=ellipse]'); pg.check('#selectSquare'); drag((0,0),(8,4))
+    n = lambda: ev('Object.keys(arr().cells).length')
+    check('round selection is 9 x 9', ev('[ui.area.w, ui.area.h, ui.area.mask.size]') == [9, 9, 69], ev('[ui.area.w, ui.area.h, ui.area.mask?.size]'))
+    pg.click('#areaFill'); check('fill stays inside the ellipse', n() == 69 and not ev("arr().cells['0,0']"), n())
+    ev("edit(a=>{a.cells['0,0']='teal-lily'})"); pg.click('#areaErase'); check('erase stays inside the ellipse', n() == 1, n())
+    ev("edit(a=>{a.cells={}})"); pg.uncheck('#selectSquare'); pg.click('[data-select=triangle]'); drag((0,0),(4,2))
+    pg.click('#areaFill'); filled = n(); pg.click('#areaMirrorRight')
+    check('mirrored triangle stays a triangle', ev('ui.area.w') == 10 and ev('ui.area.mask.size') == 2 * filled and n() == 2 * filled, n())
+    pg.click('[data-select=rect]'); drag((0,0),(3,3)); check('rectangle has no mask', ev('!ui.area.mask'))
     pg.screenshot(path='n_desk.png')
     check('no errors desktop', not errs, errs)
 
