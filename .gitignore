@@ -6,6 +6,8 @@ dist-test/
 
 # test output
 tests/browser/out/
+# local helper scripts
+tests/browser/local/
 __pycache__/
 
 # local settings and secrets

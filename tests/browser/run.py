@@ -1,6 +1,7 @@
 """Run all browser tests, or only the named ones: python tests/browser/run.py tools layout"""
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -8,13 +9,14 @@ from pathlib import Path
 from config import BUILD
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / 'out'  # screenshots and downloads land here
+OUT = HERE / 'out'  # screenshots and downloads land here, emptied at every run
 TESTS = ['basics', 'gradient', 'gradient_edges', 'area', 'tools', 'breeding', 'layout', 'phone_ui', 'persist', 'limits', 'ground', 'fill', 'sorting', 'groups', 'tour', 'themes']
 # The scripts report failures in their output, not only through the exit code.
 PROBLEM = re.compile(r'^FAIL|fails:? \[[^\]]|fails: [1-9]|errors:? \[[^\]]', re.M)
 
 if not BUILD.exists():
     sys.exit('No test build found. Run `npm run build:test` first.')
+shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(exist_ok=True)
 failed = []
 for name in sys.argv[1:] or TESTS:
