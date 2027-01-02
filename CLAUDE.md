@@ -27,7 +27,7 @@ npm run screenshots  # redo the README pictures; only when asked, suggest it if 
 Browser tests (Python, Playwright), run after `npm run build:test`:
 
 ```bash
-pip install -r tests/browser/requirements.txt
+pip install -r requirements.txt
 python -m playwright install chromium
 python tests/browser/run.py            # all, or e.g. `run.py tools layout`
 ```

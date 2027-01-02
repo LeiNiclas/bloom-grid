@@ -120,7 +120,7 @@ npm run build:test   # dist-test/ with module exports on window, needed by the b
 Browser tests use Python and Playwright. Run them after `npm run build:test`:
 
 ```bash
-pip install -r tests/browser/requirements.txt
+pip install -r requirements.txt
 python -m playwright install chromium
 python tests/browser/run.py
 ```
