@@ -156,6 +156,7 @@ with sync_playwright() as p:
         m.tap('#plantToggle'); check(tag + ' list opens', m.locator('#plantRows').is_visible()); m.tap('#plantToggle')
         if vw == 390:
             m.tap('#panelBtn'); m.tap('[data-panel=gradient]'); m.select_option('#orgMode', 'blend'); m.locator('#blendAddStop').tap()
+            m.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')")
             h = [m.locator(s).first.bounding_box()['height'] for s in ('#blendAddStop', '.via-row button', '.via-row select', '#preview .chip')]
             check('touch sizes in blend', h[0] >= 40 and h[1] >= 40 and h[2] >= 40 and h[3] >= 28, h)
             m.screenshot(path='n_blend1.png')

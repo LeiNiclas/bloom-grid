@@ -13,8 +13,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'  # screenshots and downloads land here, emptied at every run
 # Slowest first, so that no long test is left to run on its own at the end.
 TESTS = ['persist', 'area', 'tools', 'phone_ui', 'gradient', 'basics', 'tour', 'breeding', 'ground', 'limits', 'layout', 'fill', 'themes', 'groups', 'sorting', 'language', 'gradient_edges']
-# Each test has its own browser and its own output file names, so they can run side by side.
-JOBS = os.cpu_count() or 1
+# Each test has its own browser and its own output file names, so they can run side by side. Only half
+# the cores: on a busy machine taps get lost and sizes are read while a sheet still slides in.
+JOBS = max(1, (os.cpu_count() or 1) // 2)
 # The scripts report failures in their output, not only through the exit code.
 PROBLEM = re.compile(r'^FAIL|fails:? \[[^\]]|fails: [1-9]|errors:? \[[^\]]', re.M)
 
