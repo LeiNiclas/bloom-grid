@@ -3,7 +3,9 @@
 An unofficial flower layout planner for the game Petit Planet. Plan garden beds, blend colours,
 work out what to breed next and tick off what you have planted.
 
-Everything runs in your browser, with no server, account, tracking or external requests.
+Everything runs in your browser, with no server or account. The hosted website counts visits
+anonymously with [GoatCounter](https://www.goatcounter.com), without cookies; the single HTML file
+sends no external requests.
 
 ![Bloom Grid with a planned garden](docs/screenshots/overview.png)
 

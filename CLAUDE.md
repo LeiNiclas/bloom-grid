@@ -2,6 +2,7 @@
 
 Unofficial flower layout planner for the game Petit Planet: a minimal, functional web app, dark by default with selectable themes.
 Vanilla JavaScript (ES modules) and CSS, built with Vite. No framework, no backend, no external requests.
+The one exception: on leiniclas.github.io, `src/core/visits.js` counts visits with GoatCounter.
 
 ## Working rules
 

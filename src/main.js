@@ -22,6 +22,7 @@ import { initIo } from './features/io.js';
 import { initBackup } from './ui/backup.js';
 import { initLanguage } from './ui/language.js';
 import { initSampler } from './features/sampler.js';
+import { countVisit } from './core/visits.js';
 
 
 /* Before the icons: they move a button's text into its label. */
@@ -58,5 +59,7 @@ requestAnimationFrame(() => {
 if (!storageWorks) Object.assign($('saveState'), { textContent: t('save.noStorage'), style: 'color: var(--danger)' });
 if (!storageWorks) toast(t('save.blocked'));
 else if (loadProblem) toast(loadProblem);
+
+countVisit();
 
 if (import.meta.env.MODE === 'test') import('./test-hooks.js');
