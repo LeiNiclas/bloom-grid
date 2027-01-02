@@ -5,7 +5,7 @@ Thanks for helping! Bug reports, ideas, corrected flower data and translations a
 ## Reporting a bug or suggesting a feature
 
 Open an issue. For a bug, say what you did, what you expected and what happened, and name your
-browser and device. A screenshot or an exported garden helps.
+browser and device. A screenshot or an exported bed helps.
 
 For anything larger than a small fix, please open an issue before you write code.
 
@@ -18,7 +18,7 @@ See [Development](README.md#development) in the README.
 - Vanilla JavaScript and CSS: no framework, no backend, no external requests
 - Code comments in English, no emojis
 - Keep the interface uncluttered, especially on phones
-- Saved gardens and JSON exports from older versions must still load
+- Saved beds and JSON exports from older versions must still load
 - No game artwork: symbols and icons are drawn by the app
 
 ## Translations

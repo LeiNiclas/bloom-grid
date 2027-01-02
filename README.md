@@ -1,13 +1,13 @@
 # <img src="docs/banner.png" alt="Bloom Grid" width="100%">
 
-An unofficial flower layout planner for the game Petit Planet. Plan garden beds, blend colours,
+An unofficial flower layout planner for the game Petit Planet. Plan flower beds, blend colours,
 work out what to breed next and tick off what you have planted.
 
 Everything runs in your browser, with no server or account. The hosted website counts visits
 anonymously with [GoatCounter](https://www.goatcounter.com), without cookies; the single HTML file
 sends no external requests.
 
-![Bloom Grid with a planned garden](docs/screenshots/overview.png)
+![Bloom Grid with a planned flower bed](docs/screenshots/overview.png)
 
 ## Use it
 
@@ -24,9 +24,9 @@ Then open `dist-single/index.html` in your browser. It is a single standalone fi
 
 ## Features
 
-### Garden
+### Beds
 
-- Grids of up to 64 x 64 cells, and as many gardens as you like (new, rename, duplicate, delete)
+- Grids of up to 64 x 64 cells, and as many beds as you like (new, rename, duplicate, delete)
 - Paint, move, erase, inspect, and brush sizes from 1x1 to 3x3
 - Shapes: rectangle, ellipse or triangle, filled or outlined
 - Fill tool for connected areas
@@ -65,20 +65,20 @@ Then open `dist-single/index.html` in your browser. It is a single standalone fi
 
 ### Saving and sharing
 
-Gardens, owned flowers and custom colours are saved in your browser's local storage. Nothing is
+Beds, owned flowers and custom colours are saved in your browser's local storage. Nothing is
 uploaded. This means:
 
 - Another browser or device starts empty, and so may a copy of the app opened from another place.
-- Clearing the browser's site data deletes your gardens.
-- To back up or move them, use "Export all gardens" and then "Import garden" on the other side.
-  Importing adds gardens and merges owned flowers; it does not delete anything.
+- Clearing the browser's site data deletes your beds.
+- To back up or move them, use "Export all beds" and then "Import bed" on the other side.
+  Importing adds beds and merges owned flowers; it does not delete anything.
 
-"Export PNG" saves a picture of the current garden with a flower legend.
+"Export PNG" saves a picture of the current bed with a flower legend.
 
 ### Interface
 
 - Works on desktop and phone
-- English and German, chosen in the garden menu; the browser's language decides at first
+- English and German, chosen in the bed menu; the browser's language decides at first
 - Themes: light, pastel petals, ice crystal, dark, night garden, twilight or your own two colours
 
 <img src="docs/screenshots/phone.png" alt="Bloom Grid on a phone" width="300">

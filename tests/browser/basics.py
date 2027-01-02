@@ -52,8 +52,8 @@ with sync_playwright() as p:
     check("create arrangement", st()["name"] == "Second bed" and not st()["cells"])
     pg.click("#arrRename"); pg.fill("#askInput", "Front <b>bed</b>"); pg.click("#ask button[value=ok]"); pg.wait_for_timeout(80)
     check("rename, no HTML injection", st()["name"] == "Front <b>bed</b>" and pg.locator("#arrSelect b").count() == 0)
-    pg.select_option("#arrSelect", label="My garden"); check("switch", st()["name"] == "My garden" and st()["cells"])
-    pg.click("#arrCopy"); check("duplicate", st()["name"] == "My garden copy")
+    pg.select_option("#arrSelect", label="My bed"); check("switch", st()["name"] == "My bed" and st()["cells"])
+    pg.click("#arrCopy"); check("duplicate", st()["name"] == "My bed copy")
     pg.click("#arrDelete"); pg.click("#ask button[value=ok]"); pg.wait_for_timeout(80)
     check("delete", ev("state.arrangements.length") == 2)
 

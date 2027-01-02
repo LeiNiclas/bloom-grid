@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1d">
 <title data-i18n="ui.bloomGridFlowerLayoutPlanner">Bloom Grid - flower layout planner</title>
-<meta name="description" content="Unofficial flower layout planner for the game Petit Planet: plan gardens, blend colours and look up breeding pairs.">
+<meta name="description" content="Unofficial flower layout planner for the game Petit Planet: plan flower beds, blend colours and look up breeding pairs.">
 <meta property="og:title" content="Bloom Grid - flower layout planner">
-<meta property="og:description" content="Unofficial flower layout planner for the game Petit Planet: plan gardens, blend colours and look up breeding pairs.">
+<meta property="og:description" content="Unofficial flower layout planner for the game Petit Planet: plan flower beds, blend colours and look up breeding pairs.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://leiniclas.github.io/bloom-grid/">
 <!-- Needs the full address: link previews do not resolve relative paths. -->
@@ -22,14 +22,14 @@
 <header>
   <button class="side-toggle desktop-only" data-side="left" data-icon="atlas" title="Show or hide the flower atlas ([)" data-i18n="ui.atlas" data-i18n-title="ui.showOrHideTheFlower">Atlas</button>
   <h1 aria-label="Bloom Grid">Bl<svg class="o" viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><mask id="oLeft"><rect x="-2" y="-2" width="4" height="4" fill="#fff"/><circle r=".4"/></mask><g fill="#FEBE4E" mask="url(#oLeft)"><ellipse cy="-.55" rx=".49" ry=".45"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(72)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(144)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(216)"/><ellipse cy="-.55" rx=".49" ry=".45" transform="rotate(288)"/></g></svg><svg class="o" viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><mask id="oRight"><rect x="-2" y="-2" width="4" height="4" fill="#fff"/><circle r=".4"/></mask><g fill="#A250EB" mask="url(#oRight)"><ellipse cy="-.55" rx=".33" ry=".45"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(45)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(90)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(135)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(180)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(225)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(270)"/><ellipse cy="-.55" rx=".33" ry=".45" transform="rotate(315)"/></g></svg>m Grid</h1>
-  <select id="arrSelect" aria-label="Arrangement" data-i18n-label="ui.arrangement"></select>
+  <select id="arrSelect" aria-label="Bed" data-i18n-label="ui.arrangement"></select>
   <div id="menu" class="sheet" data-name="menu">
-    <div class="sheet-title"><span data-i18n="ui.garden">Garden</span><button class="sheet-close" data-icon="close" data-i18n="ui.close">Close</button></div>
+    <div class="sheet-title"><span data-i18n="ui.garden">Bed</span><button class="sheet-close" data-icon="close" data-i18n="ui.close">Close</button></div>
     <div class="dropdown" id="mainMenu">
-      <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Garden menu" title="Garden menu" data-i18n-title="ui.gardenMenu" data-i18n-label="ui.gardenMenu"></button>
+      <button class="drop-btn icon-btn" aria-haspopup="true" aria-expanded="false" data-icon="dots" aria-label="Bed menu" title="Bed menu" data-i18n-title="ui.gardenMenu" data-i18n-label="ui.gardenMenu"></button>
       <div class="drop-panel">
         <div class="items">
-          <button id="arrNew" data-i18n="ui.newGarden">New garden</button>
+          <button id="arrNew" data-i18n="ui.newGarden">New bed</button>
           <button id="arrRename" data-i18n="ui.rename">Rename</button>
           <button id="arrCopy" data-i18n="ui.duplicate">Duplicate</button>
           <button id="arrDelete" class="danger" data-i18n="ui.delete">Delete</button>
@@ -46,9 +46,9 @@
           <button id="clear" class="danger" data-i18n="ui.clearGrid">Clear grid</button>
         </div>
         <div class="items">
-          <button id="importBtn" data-i18n="ui.importGarden">Import garden</button>
-          <button id="exportOne" title="Export only the current garden" data-i18n="ui.exportCurrentGarden" data-i18n-title="ui.exportOnlyTheCurrentGarden">Export current garden</button>
-          <button id="exportAll" data-i18n="ui.exportAllGardens">Export all gardens</button>
+          <button id="importBtn" data-i18n="ui.importGarden">Import bed</button>
+          <button id="exportOne" title="Export only the current bed" data-i18n="ui.exportCurrentGarden" data-i18n-title="ui.exportOnlyTheCurrentGarden">Export current bed</button>
+          <button id="exportAll" data-i18n="ui.exportAllGardens">Export all beds</button>
           <span class="backup-note" id="backupNote" hidden></span>
           <button id="exportPng" data-i18n="ui.exportPng">Export PNG</button>
           <input id="importFile" type="file" accept=".json,application/json" hidden>
@@ -75,7 +75,7 @@
     <button id="zoomIn" class="icon-btn" data-icon="plus" aria-label="Zoom in" title="Zoom in" data-i18n-title="ui.zoomIn" data-i18n-label="ui.zoomIn"></button>
   </span>
   <button class="side-toggle desktop-only" data-side="right" data-icon="panel" title="Show or hide gradient, breeding and grid info (])" data-i18n="ui.gradientBreeding" data-i18n-title="ui.showOrHideGradientBreeding">Gradient &amp; Breeding</button>
-  <button id="menuBtn" class="phone-only icon-btn" data-sheet="menu" data-icon="dots" aria-label="Garden menu" data-i18n-label="ui.gardenMenu"></button>
+  <button id="menuBtn" class="phone-only icon-btn" data-sheet="menu" data-icon="dots" aria-label="Bed menu" data-i18n-label="ui.gardenMenu"></button>
 </header>
 
 <main>
