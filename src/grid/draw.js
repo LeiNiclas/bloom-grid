@@ -1,4 +1,4 @@
-import { GROUNDS, groundCells } from '../core/ground.js';
+import { GROUNDS } from '../core/ground.js';
 import { alpha, colorOf, oklab } from '../colour/colour.js';
 import { theme } from '../colour/theme.js';
 import { owned } from '../core/state.js';
@@ -141,11 +141,11 @@ export function drawBoard(ctx, a, ox, oy, s, highlight = null) {
   }
   ctx.globalAlpha = 1;
 }
-/* Orthogonal neighbours that form a recipe and have a free orthogonal neighbour cell. */
+/* Orthogonal neighbours that form a recipe and have a free orthogonal neighbour cell. Paths count as free. */
 export function breedingPairs(a) {
   const pairs = [];
-  const ground = new Set(groundCells(a));
-  const free = (x, y) => x >= 0 && y >= 0 && x < a.w && y < a.h && !a.cells[x + ',' + y] && !ground.has(x + ',' + y);
+  const taken = new Set(Object.values(GROUNDS).filter(g => g.takesRoom).flatMap(g => a[g.list]));
+  const free = (x, y) => x >= 0 && y >= 0 && x < a.w && y < a.h && !a.cells[x + ',' + y] && !taken.has(x + ',' + y);
   const hasRoom = (x, y) => free(x - 1, y) || free(x + 1, y) || free(x, y - 1) || free(x, y + 1);
   for (const [key, id] of Object.entries(a.cells)) {
     const [x, y] = key.split(',').map(Number);

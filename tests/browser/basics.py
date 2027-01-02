@@ -85,6 +85,10 @@ with sync_playwright() as p:
     ev("edit(a=>{a.cells={'2,2':'teal-lily','3,2':'teal-lily','6,2':'white-lily','7,3':'yellow-lily','9,2':'white-lily','10,2':'white-lily'}})")
     check("breeding pairs orthogonal + valid recipe only", ev("breedingPairs(arr()).length") == 1)
     pg.check("#showPairs"); click(2, 2)
+    around = lambda kind: ev(f"""breedingPairs({{w:4, h:3, cells:{{'1,1':'teal-lily','2,1':'teal-lily'}}, paths:[], water:[],
+        {kind}:['1,0','2,0','0,1','3,1','1,2','2,2']}}).length""")
+    check("paths leave room to breed", around("paths") == 1)
+    check("water takes the room to breed", around("water") == 0)
 
     # resize
     pg.fill("#gridW", "8"); pg.fill("#gridH", "8")
