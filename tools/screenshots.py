@@ -59,7 +59,7 @@ def save(page, name):
 
 
 def overview(browser):
-    page = open_app(browser, 'My garden')
+    page = open_app(browser, 'My bed')
     page.click('[data-panel=info]')
     show_recipe(page, 'sunset-king-protea')
     page.get_by_text('Flower colours').click()
