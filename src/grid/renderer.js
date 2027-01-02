@@ -47,16 +47,28 @@ function sprite(id, size) {
 }
 
 /* ---------------- Blooming ---------------- */
-/* Freshly planted flowers grow into their cell. Cell key to start time. */
+/*
+ * Freshly planted flowers grow into their cell. Their age counts the frames that were shown, not the
+ * time since planting: a busy moment (a large grid, the panels catching up) then holds the bloom
+ * instead of skipping over it.
+ */
 const blooms = new Map();
 const BLOOM_MS = 170;
+/* The most one frame moves a bloom on: two frames at 60 Hz. */
+const STEP_MS = 34;
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-export function bloom(key) { if (!still.matches) blooms.set(key, performance.now()); }
+export function bloom(key) { if (!still.matches) blooms.set(key, { age: 0, shown: null }); }
+function advanceBlooms(now) {
+  for (const b of blooms.values()) {
+    if (b.shown !== null) b.age += Math.min(now - b.shown, STEP_MS);
+    b.shown = now;
+  }
+}
 /* Size of the flower in a cell, slightly past full before it settles. */
 function grown(key) {
-  const start = blooms.get(key);
-  if (start === undefined) return 1;
-  const t = (performance.now() - start) / BLOOM_MS;
+  const b = blooms.get(key);
+  if (!b) return 1;
+  const t = b.age / BLOOM_MS;
   if (t >= 1) { blooms.delete(key); return 1; }
   const u = t - 1;
   return .3 + .7 * (1 + 2.7 * u * u * u + 1.7 * u * u);
@@ -330,7 +342,7 @@ export function renderGrid() {
 }
 
 let frame = 0;
-export function scheduleRender() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; renderGrid(); }); }
+export function scheduleRender() { if (!frame) frame = requestAnimationFrame(now => { frame = 0; advanceBlooms(now); renderGrid(); }); }
 
 export function initRenderer() {
   stage.addEventListener('scroll', scheduleRender, { passive: true });
