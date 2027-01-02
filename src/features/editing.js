@@ -88,13 +88,21 @@ function areaAt(d) {
 /* All cells on a line, so fast drags leave no gaps. */
 export function line(p, q) {
   const n = Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)), out = [];
-  for (let i = 0; i <= n; i++) out.push({ x: Math.round(p.x + (q.x - p.x) * (i / (n || 1))), y: Math.round(p.y + (q.y - p.y) * (i / (n || 1))) });
+  /* The first cell of a longer line keeps the side it was entered on, the others take the new one. */
+  for (let i = 0; i <= n; i++) out.push({ ...(n && !i ? p : q), x: Math.round(p.x + (q.x - p.x) * (i / (n || 1))), y: Math.round(p.y + (q.y - p.y) * (i / (n || 1))) });
   return out;
 }
 export function cellAt(e) {
   const box = board.getBoundingClientRect(), a = arr();
-  const x = Math.floor((e.clientX - box.left - AXIS) / ui.cell), y = Math.floor((e.clientY - box.top - AXIS) / ui.cell);
-  return x >= 0 && y >= 0 && x < a.w && y < a.h ? { x, y } : null;
+  const px = (e.clientX - box.left - AXIS) / ui.cell, py = (e.clientY - box.top - AXIS) / ui.cell;
+  const x = Math.floor(px), y = Math.floor(py);
+  return x >= 0 && y >= 0 && x < a.w && y < a.h ? { x, y, left: px - x < .5, up: py - y < .5 } : null;
+}
+/* What the pointer is over. With an even brush, each quarter of a cell covers a block of its own. */
+export function spotOf(c) {
+  if (!c) return null;
+  const tool = ui.drag && isStroke(ui.drag.kind) ? ui.drag.kind : ui.tool;
+  return ui.size[tool] % 2 === 0 ? `${cellKey(c)},${c.left},${c.up}` : cellKey(c);
 }
 export const itemsFor = c => {
   const a = arr(), block = inArea(c, ui.area);

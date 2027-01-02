@@ -30,10 +30,15 @@ export function shapeCells(w, h, { kind = 'rect', filled = true, width = 1, dir 
   return all.filter(key => !left.has(key)).map(pair);
 }
 
-/* The square block a brush of the given size covers around a cell, clipped to the grid. */
+/*
+ * The square block a brush of the given size covers around a cell, clipped to the grid. An even size
+ * has no middle cell: `c.left` and `c.up` say in which half of the cell the pointer is, and the block
+ * reaches that way, so it stays centred on the pointer. Without them it reaches right and down.
+ */
 export function footprint(c, size, a) {
-  const from = Math.floor((size - 1) / 2), cells = [];
-  for (let y = c.y - from; y < c.y - from + size; y++) for (let x = c.x - from; x < c.x - from + size; x++)
+  const from = Math.floor((size - 1) / 2), cells = [], even = size % 2 === 0;
+  const x0 = c.x - from - (even && c.left ? 1 : 0), y0 = c.y - from - (even && c.up ? 1 : 0);
+  for (let y = y0; y < y0 + size; y++) for (let x = x0; x < x0 + size; x++)
     if (x >= 0 && y >= 0 && x < a.w && y < a.h) cells.push({ x, y });
   return cells;
 }

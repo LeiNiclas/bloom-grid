@@ -1,6 +1,6 @@
 import { areaCells } from '../core/region.js';
 import { AXIS, board, cellKey, renderGrid, scheduleRender, showCallout } from '../grid/renderer.js';
-import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, fillAt, isStroke, extendStroke, setContent, tapMove } from './editing.js';
+import { abortStroke, beginStroke, cellAt, dab, endDrag, eraseAt, fillAt, isStroke, extendStroke, setContent, spotOf, tapMove } from './editing.js';
 import { ui } from '../core/ui.js';
 import { $ } from '../core/dom.js';
 import { endPaste, stampBlock } from './clipboard.js';
@@ -140,7 +140,7 @@ export function initInput() {
       if (!touch || touch.id !== e.pointerId || touch.long) return;
     }
     const c = cellAt(e);
-    const moved = (c && cellKey(c)) !== (ui.hover && cellKey(ui.hover));
+    const moved = spotOf(c) !== spotOf(ui.hover);
     ui.hover = c;
   
     if (isTouch && touch.paste) {

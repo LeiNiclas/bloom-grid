@@ -39,3 +39,11 @@ test('rarity tiers have the expected sizes', () => {
   for (const f of FLOWERS) counts[f.rarity]++;
   assert.deepEqual(counts, [42, 28, 16, 7]);
 });
+
+test('an even brush reaches towards the half of the cell the pointer is in', () => {
+  const grid = { w: 10, h: 10 }, first = (left, up) => footprint({ x: 4, y: 4, left, up }, 2, grid)[0];
+  assert.deepEqual(first(false, false), { x: 4, y: 4 });
+  assert.deepEqual(first(true, true), { x: 3, y: 3 });
+  assert.deepEqual(first(true, false), { x: 3, y: 4 });
+  assert.deepEqual(footprint({ x: 4, y: 4, left: true, up: true }, 3, grid)[0], { x: 3, y: 3 });
+});
